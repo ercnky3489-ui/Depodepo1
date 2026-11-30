@@ -41,6 +41,8 @@ Firmanın sınırlı yetkilisi bulunmamaktadır.`;
   /* Aşamalar MERSİS listesinde isme tıklayınca kişinin kartı İstihbarat sekmesiyle açılır */
   await p.evaluate(()=>{showScreen('asama');const R=S.research.get(0);const e=R.persons[0];const el=document.getElementById('asamaScreen');
     el.innerHTML=meBoardHTML([{e,d:{i:0,ad:'KURGU YETKİLİ'},rol:'Borçlu',f:['ÖRNEK TURŞU SN.VE TC.LTD.ŞTİ.','','','','']}],'yt')});await p.waitForTimeout(300);
+  {const yt=await p.evaluate(()=>{const c=document.querySelector('#asamaScreen .yt-c');return c?{t:c.innerText.replace(/\s+/g,' '),up:!!c.querySelector('.me-up'),var:!!c.querySelector('[data-mem="var"].lv-b'),yok:!!c.querySelector('[data-mem="yok"]'),es:!!c.querySelector('.me-es'),add:!!c.querySelector('.me-add'),st:!!c.querySelector('.lv-st')}:null});
+   ok(yt&&/ŞİRKET|Şirket/.test(yt.t)&&/ÖRNEK TURŞU/.test(yt.t)&&/Kişi: /.test(yt.t)&&/VKN 4530618117/.test(yt.t)&&yt.up&&((yt.var&&yt.yok)||yt.st)&&!yt.es&&!yt.add,'SGK yetkili panosunda firma kartı Levha düzeninde: şirket, “Kişi: …”, VKN, “MERSİS güncelle”, Var / Yok (ayrı esnaf/kişi sütunu yok)',yt)}
   const lk=await p.$$('#asamaScreen [data-meist]');ok(lk.length>=1,'Aşamalar MERSİS listesinde isimler tıklanabilir',lk.length);
   if(lk.length){await lk[lk.length-1].click();await p.waitForTimeout(700);
     const st=await p.evaluate(()=>{const card=document.querySelector('.pt-card[data-p="'+cur().persons[0].id+'"]');const t=card&&card.querySelector('.pt-tab[data-ptab="ist"]');const pane=card&&card.querySelector('.pt-pane[data-pt="ist"]');return {scr:S.screen,sel:S.sel,tab:t&&t.getAttribute('aria-selected'),vis:pane&&!pane.hidden}});
