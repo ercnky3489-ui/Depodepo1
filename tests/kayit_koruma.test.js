@@ -1,0 +1,22 @@
+/* Kayıt koruması: dolu föyün üstüne boş (Excel’den yeni) kart yazılamaz; normal kayıt ve tek tek silme çalışır — kurgusal veri. node kayit_koruma.test.js <app.html> */
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
+const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{fail++;console.log('  ✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,600):''))}};
+(async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
+  const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
+  const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.route(/cdn\.jsdelivr\.net|fonts\.|cdnjs/,r=>r.abort());await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>localStorage.setItem('ia-arastiran','Kurgu'));
+  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
+  const r=await p.evaluate(async()=>{const row={i:0,ad:'KURGU BORÇLU',kimlik:'10000000146',sirket:false,m:'',kef:[],x:{}};
+    await Store.savePortfolio('pR',{name:'Kurgu R',importedAt:'2026-11-01T10:00:00Z',count:1},[row]);
+    const rich={pid:'pR',idx:0,durum:'devam',persons:[newPerson({ad:'KURGU BORÇLU',kimlik:'10000000146',rol:'Borçlu'}),newPerson({ad:'KURGU EŞ',kimlik:'10000000210',rol:'Hane',yakinlik:'Eşi'}),newPerson({ad:'KURGU ANNE',rol:'Hane',yakinlik:'Annesi'})],companies:[newCompany({unvan:'KURGU LTD ŞTİ'})],log:[]};
+    await Store.saveResearch(rich);const get=async()=>{const s=await db.doc('research/pR--0').get();return s.exists?dcl(s):null};
+    const shell=initResearch(row);shell.pid='pR';shell.idx=0;delete shell._fresh;await Store.saveResearch(shell);const a=await get();
+    const rich2=JSON.parse(JSON.stringify(a));rich2.persons.push(newPerson({ad:'KURGU KARDEŞ',rol:'Hane',yakinlik:'Kardeşi'}));await Store.saveResearch(rich2);const b2=await get();
+    const rich3=JSON.parse(JSON.stringify(b2));rich3.persons=rich3.persons.filter(p=>p.ad!=='KURGU ANNE');await Store.saveResearch(rich3);const c=await get();
+    const fresh=initResearch({i:1,ad:'YENİ BORÇLU',kimlik:'10000000210',sirket:false,kef:[],x:{}});fresh.pid='pR';fresh.idx=1;delete fresh._fresh;await Store.saveResearch(fresh);const d=await (async()=>{const s=await db.doc('research/pR--1').get();return s.exists})();
+    return {a:{p:a.persons.length,c:a.companies.length},b:b2.persons.length,c:c.persons.map(p=>p.ad),d}});
+  ok(r.a.p===3&&r.a.c===1,'Dolu föyün üstüne boş kart yazılmadı: hane bireyleri ve şirket korundu',r.a);
+  ok(r.b===4,'Normal kayıt (yeni hane bireyi) yazılıyor',r.b);
+  ok(r.c.length===3&&!r.c.includes('KURGU ANNE'),'Kullanıcının tek tek kişi silmesi engellenmiyor',r.c);
+  ok(r.d===true,'Veritabanında kaydı olmayan föy için yeni kart açılabiliyor',r.d);
+  ok(!errs.length,'Sayfa hatası yok',errs);console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});
