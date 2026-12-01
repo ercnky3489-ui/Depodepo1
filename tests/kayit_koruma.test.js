@@ -19,4 +19,12 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
   ok(r.b===4,'Normal kayıt (yeni hane bireyi) yazılıyor',r.b);
   ok(r.c.length===3&&!r.c.includes('KURGU ANNE'),'Kullanıcının tek tek kişi silmesi engellenmiyor',r.c);
   ok(r.d===true,'Veritabanında kaydı olmayan föy için yeni kart açılabiliyor',r.d);
+  /* çöp kutusu: silinen kişi kopyalanır, engellenen kabuk yazımı çöpe bir şey düşürmez, föy başlığında rozet, tek tıkla geri ekleme */
+  const t=await p.evaluate(async()=>{const s=await db.doc('research_trash/pR--0').get();const T=s.exists?dcl(s):null;
+    await openPortfolio('pR');await new Promise(r=>setTimeout(r,600));S.sel=0;renderCard(true);await new Promise(r=>setTimeout(r,500));const hb=document.querySelector('#cardPane .rt-hb');const o={items:T?T.items.map(x=>x.ad):[],hb:hb&&hb.textContent};
+    if(hb){hb.click();await new Promise(r=>setTimeout(r,300));const btn=document.querySelector('.rt-w [data-m^="geri:"]');o.list=(document.querySelector('.rt-w')||{}).textContent;if(btn){btn.click();await new Promise(r=>setTimeout(r,800))}document.querySelectorAll('.modal-bg').forEach(x=>x.remove())}
+    const s2=await db.doc('research/pR--0').get();o.after=dcl(s2).persons.map(x=>x.ad);const s3=await db.doc('research_trash/pR--0').get();o.geri=dcl(s3).items.filter(x=>x.geri).length;return o});
+  ok(t.items.length===1&&t.items[0]==='KURGU ANNE','Silinen kişinin kopyası çöp kutusuna düştü; engellenen boş kart yazımı çöpe kayıt düşürmedi',t.items);
+  ok(/1 kayıt silindi/.test(t.hb||'')&&/KURGU ANNE/.test(t.list||''),'Föy başlığında “🗑 1 kayıt silindi” rozeti ve silinenler listesi',t);
+  ok(t.after.includes('KURGU ANNE')&&t.geri===1,'“Geri ekle” ile silinen kişi föye döndü, çöpte geri eklendi olarak işaretlendi',t);
   ok(!errs.length,'Sayfa hatası yok',errs);console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});
