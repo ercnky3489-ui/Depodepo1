@@ -27,4 +27,12 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
   ok(t.items.length===1&&t.items[0]==='KURGU ANNE','Silinen kişinin kopyası çöp kutusuna düştü; engellenen boş kart yazımı çöpe kayıt düşürmedi',t.items);
   ok(/1 kayıt silindi/.test(t.hb||'')&&/KURGU ANNE/.test(t.list||''),'Föy başlığında “🗑 1 kayıt silindi” rozeti ve silinenler listesi',t);
   ok(t.after.includes('KURGU ANNE')&&t.geri===1,'“Geri ekle” ile silinen kişi föye döndü, çöpte geri eklendi olarak işaretlendi',t);
+  /* geçici (veritabanından türetilmemiş) kart + otomatik eklenen şirket → üstüne yazılmaz, birleştirilir */
+  const g=await p.evaluate(async()=>{const row={i:2,ad:'KURGU ÜÇ',kimlik:'10000000146',sirket:false,m:'',kef:[{ad:'KURGU KEFİL',kimlik:'10000000210'}],x:{}};
+    const O={pid:'pR',idx:2,durum:'devam',persons:[newPerson({ad:'KURGU ÜÇ',kimlik:'10000000146',rol:'Borçlu'}),newPerson({ad:'KURGU KEFİL',kimlik:'10000000210',rol:'Kefil'}),newPerson({ad:'KURGU HANE1',rol:'Hane'}),newPerson({ad:'KURGU HANE2',rol:'Hane'})],companies:[],log:[]};
+    O.persons[0].src.gib={s:'var',n:'GİB var'};await db.doc('research/pR--2').set(O);
+    const F=initResearch(row);F.pid='pR';F.idx=2;delete F._fresh;F.companies.push(newCompany({unvan:'UYAP KURGU A.Ş.'}));await Store.saveResearch(F);
+    const s=await db.doc('research/pR--2').get();const R=dcl(s);const t=await db.doc('research_trash/pR--2').get();
+    return {p:R.persons.map(x=>x.ad+'/'+x.rol),c:R.companies.map(x=>x.unvan),gib:(R.persons.find(x=>x.rol==='Borçlu').src.gib||{}).s,trash:t.exists?dcl(t).items.length:0}});
+  ok(g.p.length===4&&g.p.includes('KURGU HANE1/Hane')&&g.p.includes('KURGU HANE2/Hane')&&g.c.includes('UYAP KURGU A.Ş.')&&g.gib==='var'&&g.trash===0,'Geçici kart (otomatik eklenmiş şirketle) dolu föyün üstüne yazılmadı: hane bireyleri ve GİB sonucu korundu, yeni şirket eklendi, çöpe kayıt düşmedi',g);
   ok(!errs.length,'Sayfa hatası yok',errs);console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});
