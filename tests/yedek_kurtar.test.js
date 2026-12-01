@@ -1,0 +1,31 @@
+/* Yedekten eksik kayıtları geri ekle: yalnız eksikler eklenir, bugünkü bilgiler korunur — kurgusal veri. node yedek_kurtar.test.js <app.html> */
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
+const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{fail++;console.log('  ✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,600):''))}};
+const W=path.join(__dirname,'_yk');fs.rmSync(W,{recursive:true,force:true});fs.mkdirSync(W);
+(async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
+  const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
+  const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.route(/cdn\.jsdelivr\.net|fonts\.|cdnjs/,r=>r.abort());await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>localStorage.setItem('ia-arastiran','Kurgu'));
+  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
+  /* yedek anındaki dolu föy; bugün: hane bireyleri ve şirket silinmiş, ama borçluya yeni bir telefon eklenmiş */
+  const bak=await p.evaluate(async()=>{const row={i:0,ad:'KURGU BORÇLU',kimlik:'10000000146',sirket:false,m:'',kef:[],x:{}};
+    await Store.savePortfolio('pY',{name:'Kurgu Y',importedAt:'2026-11-01T10:00:00Z',count:2},[row,{i:1,ad:'TAM FÖY',kimlik:'10000000210',sirket:false,m:'',kef:[],x:{}}]);
+    const B=newPerson({ad:'KURGU BORÇLU',kimlik:'10000000146',rol:'Borçlu'});B.src.gib={s:'var',n:'GİB notu'};
+    const full={pid:'pY',idx:0,durum:'devam',degerlendirme:'Ev haczi uygun',persons:[B,newPerson({ad:'KURGU EŞ',kimlik:'10000000210',rol:'Hane',yakinlik:'Eşi'}),newPerson({ad:'KURGU ANNE',rol:'Hane',yakinlik:'Annesi'})],companies:[newCompany({unvan:'KURGU LTD ŞTİ',vkn:'1234567890'})],log:[]};
+    const keep={pid:'pY',idx:1,durum:'',persons:[newPerson({ad:'TAM FÖY',kimlik:'10000000210',rol:'Borçlu'})],companies:[],log:[]};
+    const now=JSON.parse(JSON.stringify(full));now.persons=[JSON.parse(JSON.stringify(B))];now.persons[0].src.gib={s:'',n:''};now.persons[0].telefonlar=[{id:'tz',tel:'05320000000'}];now.companies=[];now.degerlendirme='';
+    await db.doc('research/pY--0').set(now);await db.doc('research/pY--1').set(keep);
+    return {app:'icra-arastirma',kind:'tam-yedek-acik',v:1,set:'s1',created:Date.now()-3600e3,collections:{research:[{id:'pY--0',d:full},{id:'pY--1',d:keep}]}}});
+  fs.writeFileSync(path.join(W,'yedek.json'),JSON.stringify(bak));
+  await p.evaluate(async()=>{await openPortfolio('pY');await ydLoad(true);showScreen('mts');MTS.tab='ag';AG.view.m='yedek';renderMts()});await p.waitForTimeout(500);
+  const hasBtn=await p.evaluate(()=>/data-ykopen/.test(agYedekHTML()));ok(hasBtn,'Yedek bölümünde “Yedekten eksik kayıtları geri ekle” düğmesi');
+  await p.evaluate(()=>{ydLoad().then(ykModal)});await p.waitForTimeout(300);
+  await p.selectOption('#ykSet','__file');await p.setInputFiles('#ykFile',path.join(W,'yedek.json'));await p.click('.yk [data-m="cmp"]');await p.waitForTimeout(800);
+  let r=await p.evaluate(()=>({items:[...document.querySelectorAll('.yk-l li')].map(li=>li.innerText.replace(/\s+/g,' ')),chk:[...document.querySelectorAll('[data-yk]')].map(c=>c.checked)}));
+  ok(r.items.length===1&&/\+2 kişi/.test(r.items[0])&&/KURGU EŞ/.test(r.items[0])&&/\+1 şirket/.test(r.items[0])&&/boş alan/.test(r.items[0])&&r.chk[0]===true,'Önizleme: yalnız eksiği olan föy (2 kişi, 1 şirket, boş alanlar); tam föy listelenmiyor',r);
+  await p.click('.yk [data-m="ok"]');await p.waitForTimeout(800);
+  r=await p.evaluate(async()=>{const s=await db.doc('research/pY--0').get();const R=dcl(s);const B=R.persons.find(p=>p.rol==='Borçlu');return {p:R.persons.map(x=>x.ad),c:R.companies.map(x=>x.unvan),tel:(B.telefonlar||[]).map(t=>t.tel),gib:B.src.gib,deg:R.degerlendirme,mem:getR(0).persons.length}});
+  ok(r.p.length===3&&r.p.includes('KURGU EŞ')&&r.p.includes('KURGU ANNE')&&r.c[0]==='KURGU LTD ŞTİ','Eksik hane bireyleri ve şirket geri eklendi',r);
+  ok(r.tel.includes('05320000000')&&r.gib&&r.gib.s==='var'&&r.deg==='Ev haczi uygun','Bugün eklenen telefon korundu; boşalmış GİB sonucu ve değerlendirme yedekten dolduruldu',r);
+  ok(r.mem===3,'Açık portföyde föy hemen güncellendi',r.mem);
+  ok(!errs.length,'Sayfa hatası yok',errs);console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);fs.rmSync(W,{recursive:true,force:true});await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});
