@@ -127,3 +127,7 @@ if(typeof ykPlan==='function')ykPlan=(function(_p){return async function(B,say){
     try{toast(skip.length+' föy geri eklenmedi: yedekteki kart bugün o sıradaki dosyanın borçlusuyla eşleşmiyor (portföy temizliği sıraları değiştirmiş olabilir).',8000)}catch(e){}
     try{agAudit({ag:'denetci',act:'yedekten geri ekleme kimlik kontrolü',note:skip.length+' föy atlandı ('+Object.entries(by).map(([p,n])=>(typeof agPfName==='function'?agPfName(p):p)+': '+n).join(', ')+'); başka borçlunun föyüne karışmaması için.'})}catch(e){}}
   return out}})(ykPlan);
+/* yedekten geri ekleme listesine “Tümünü işaretle” (yalnız boş alan doldurulacak föyler varsayılan olarak işaretsiz geliyor) */
+if(typeof ykPlan==='function')ykPlan=(function(_p){return async function(){const out=await _p.apply(this,arguments);
+  setTimeout(()=>{try{const el=document.getElementById('ykList');if(el&&out.length&&!el.querySelector('[data-ykall]'))el.insertAdjacentHTML('afterbegin','<label class="yk-all" style="display:flex;gap:6px;align-items:center;margin:6px 0;font-weight:700"><input type="checkbox" data-ykall> Tümünü işaretle ('+out.length+' föy)</label>')}catch(e){}},60);return out}})(ykPlan);
+document.addEventListener('change',e=>{const a=e.target&&e.target.closest&&e.target.closest('[data-ykall]');if(!a)return;const L=document.getElementById('ykList');if(L)L.querySelectorAll('[data-yk]').forEach(c=>{c.checked=a.checked})},true);

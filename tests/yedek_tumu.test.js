@@ -1,0 +1,35 @@
+/* Yedekten geri ekleme · “Tümünü işaretle”: yalnız boş alanı doldurulacak föyler (kaybolan GİB/levha/MERSİS sonucu) varsayılan olarak işaretsiz gelir;
+   kutu hepsini işaretler, geri ekleme kaybolan sonucu yerine koyar, bugünkü bilgiye dokunmaz — kurgusal veri. node yedek_tumu.test.js <app.html> */
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
+const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{fail++;console.log('  ✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,600):''))}};
+const W=path.join(__dirname,'_ykt');fs.rmSync(W,{recursive:true,force:true});fs.mkdirSync(W);
+(async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
+  const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
+  const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.route(/cdn\.jsdelivr\.net|fonts\.|cdnjs/,r=>r.abort());await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>localStorage.setItem('ia-arastiran','Kurgu'));
+  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
+  const bak=await p.evaluate(async()=>{const rows=[{i:0,ad:'KURGU A',kimlik:'10000000146',sirket:false,m:'',kef:[],x:{}},{i:1,ad:'KURGU B',kimlik:'10000000210',sirket:false,m:'',kef:[],x:{}}];
+    await Store.savePortfolio('pK',{name:'Kurgu K',importedAt:'2026-11-01T10:00:00Z',count:2},rows);
+    const mk=(i,ad,tc)=>{const P=newPerson({ad,kimlik:tc,rol:'Borçlu'});const H=newPerson({ad:ad+' HANE',kimlik:String(+tc+100),rol:'Hane'});return {pid:'pK',idx:i,durum:'devam',persons:[P,H],companies:[],log:[]}};
+    const A=mk(0,'KURGU A','10000000146'),Bc=mk(1,'KURGU B','10000000210');
+    const fullA=JSON.parse(JSON.stringify(A));fullA.persons[0].src.gib={s:'var',n:'GİB: FAAL'};fullA.persons[0].gibData={vkn:'1111111111',vd:'KURGU VD',durum:'FAAL'};
+    const fullB=JSON.parse(JSON.stringify(Bc));fullB.persons[1].src.levha={s:'var',n:'Levha: 2025'};fullB.persons[1].levhalar=[{id:'lv1',yil:'2025'}];
+    A.persons[0].tel='05320000000';/* bugün eklenmiş bilgi: korunmalı */
+    await db.doc('research/pK--0').set(A);await db.doc('research/pK--1').set(Bc);
+    return {app:'icra-arastirma',kind:'tam-yedek-acik',v:1,set:'s1',created:Date.now()-3600e3,collections:{research:[{id:'pK--0',d:fullA},{id:'pK--1',d:fullB}]}}});
+  fs.writeFileSync(path.join(W,'yedek.json'),JSON.stringify(bak));
+  await p.evaluate(async()=>{await openPortfolio('pK');await ydLoad(true)});await p.waitForTimeout(500);
+  await p.evaluate(()=>{ydLoad().then(ykModal)});await p.waitForTimeout(300);
+  await p.selectOption('#ykSet','__file');await p.setInputFiles('#ykFile',path.join(W,'yedek.json'));await p.click('.yk [data-m="cmp"]');await p.waitForTimeout(900);
+  let r=await p.evaluate(()=>({n:document.querySelectorAll('[data-yk]').length,chk:[...document.querySelectorAll('[data-yk]')].map(c=>c.checked),all:!!document.querySelector('[data-ykall]')}));
+  ok(r.n===2&&r.chk.every(c=>!c),'Yalnız boş alan doldurulacak 2 föy listede ve varsayılan olarak işaretsiz',r);
+  ok(r.all,'Listede “Tümünü işaretle” kutusu var',r);
+  await p.click('[data-ykall]');await p.waitForTimeout(100);
+  r=await p.evaluate(()=>[...document.querySelectorAll('[data-yk]')].map(c=>c.checked));ok(r.length===2&&r.every(Boolean),'“Tümünü işaretle” iki föyü de işaretledi',r);
+  await p.click('.yk [data-m="ok"]');await p.waitForTimeout(1000);
+  const g=await p.evaluate(async()=>{const a=dcl(await db.doc('research/pK--0').get()),b=dcl(await db.doc('research/pK--1').get());
+    return {gib:a.persons[0].src.gib.s,durum:(a.persons[0].gibData||{}).durum,tel:a.persons[0].tel,levha:(b.persons[1].levhalar||[]).length,ls:b.persons[1].src.levha&&b.persons[1].src.levha.s,np:[a.persons.length,b.persons.length]}});
+  ok(g.gib==='var'&&g.durum==='FAAL','Kaybolan GİB FAAL sonucu yedekten yerine kondu',g);
+  ok(g.levha===1&&g.ls==='var','Kaybolan e-vergi levhası yedekten yerine kondu',g);
+  ok(g.tel==='05320000000'&&g.np[0]===2&&g.np[1]===2,'Bugün eklenen bilgi korundu, mükerrer kişi oluşmadı',g);
+  ok(!errs.length,'Sayfa hatası yok',errs);console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);await b.close();srv.close();fs.rmSync(W,{recursive:true,force:true});process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});
