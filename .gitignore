@@ -7,3 +7,4 @@ tests/fxhx/
 research_notes/
 reports/
 tests/_bulut/
+tests/*.pdf
