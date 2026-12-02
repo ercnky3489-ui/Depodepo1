@@ -27,12 +27,20 @@ const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(
       P('KURGU A',T.a,'Kefil',p=>{p.src.gib={s:'yok',n:'Sorgulandı, kayıt yok',t:old}}),
       P('KURGU B',T.b,'Hane',p=>{p.src.levha={s:'yok',n:'e-Vergi levhası yok',t:old}}),
       P('KURGU D',T.d,'Hane',p=>{p.gibData={vkn:'4444444444',vd:'VD',durum:'POTANSİYEL'};p.src.gib={s:'var',n:'Faaliyet: POTANSİYEL',t:old}})]})},T);
+  /* şirket bağlantısı: kaynakta A’nın şirketi; hedef föyde aynı VKN’li şirket zaten var (başka kişiye bağlı) → öneri olmamalı.
+     kaynakta B’nin ikinci şirketi hedefte yok → öneri olmalı */
+  await p.evaluate(async()=>{const o=lsGet();const R0=o.r['pI--0'],R1=o.r['pI--1'];const A0=R0.persons.find(x=>x.ad==='KURGU A'),B0=R0.persons.find(x=>x.ad==='KURGU B');
+    R0.companies=[newCompany({unvan:'ORTAK KURGU LTD',vkn:'7777777777',kaynakKisi:A0.id,iliski:'Geçmiş ortaklık (UYAP)'}),newCompany({unvan:'YENİ KURGU LTD',vkn:'8888888888',kaynakKisi:B0.id,iliski:'Geçmiş ortaklık (UYAP)'})];
+    R1.companies=[newCompany({unvan:'ORTAK KURGU LTD',vkn:'7777777777',kaynakKisi:R1.persons.find(x=>x.ad==='KURGU C').id,iliski:'Şirket'})];
+    await Store.saveResearch(R0);await Store.saveResearch(R1)});
   await p.reload();await p.waitForTimeout(1500);await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
   await p.evaluate(async()=>{await agCycle('test')});await p.waitForTimeout(300);
   const props=await p.evaluate(()=>(AG.props||[]).filter(x=>x.to.pid==='pI'&&x.to.i===1).map(x=>({ad:x.ad,k:x.k,l:x.l,id:x.id})));
   const pa=props.find(x=>x.ad==='KURGU A'&&x.k==='gib'),pb=props.find(x=>x.ad==='KURGU B'&&x.k==='levha');
   ok(pa&&/faal/i.test(pa.l),'Hedefte elle “GİB kaydı yok” varken başka föydeki FAAL öneri olarak geldi',props);
   ok(pb,'Hedefte “levha yok” varken başka föydeki levha öneri olarak geldi',props);
+  ok(!props.some(x=>x.k==='sirket:v:7777777777'),'Hedef föyde zaten olan şirket için “şirket bağlantısı” önerisi yok',props.map(x=>x.ad+':'+x.k));
+  ok(props.some(x=>x.ad==='KURGU B'&&x.k==='sirket:v:8888888888'),'Hedef föyde olmayan şirket için öneri var',props.map(x=>x.ad+':'+x.k));
   const pd=props.find(x=>x.ad==='KURGU D'&&x.k==='gib');ok(pd&&/terk/i.test(pd.l),'Hedefte potansiyel varken TERK (istihbarata göre daha güçlü) öneri olarak geldi',props);
   ok(!props.some(x=>x.ad==='KURGU C'&&x.k==='gib'),'Hedefte zaten FAAL olan kişiye daha zayıf “potansiyel” önerilmedi',props);
   /* onayla ve aktar */
