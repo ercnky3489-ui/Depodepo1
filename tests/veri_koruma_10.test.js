@@ -21,6 +21,9 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
       await db.doc('research/pT--'+i).set({pid:'pT',idx:i,durum:'devam',persons:[P,...H],companies:C,log:[],updatedAt:'2026-11-01T10:00:00.000Z'})}
     S.portfolios=S.portfolios||[];if(!S.portfolios.some(x=>x.id==='pT'))S.portfolios.push({id:'pT',name:'Kurgu T',count:110});await openPortfolio('pT')});
   await W(1500);
+  /* uygulamanın açılıştaki kendi arka plan yazımları (otomatik “yok”, ajan turu) bitene kadar bekle: depo 1,5 sn değişmeyince */
+  await p.evaluate(async()=>{const snap=()=>JSON.stringify([...window.__fakeDb.store].filter(([k])=>k.startsWith('research/pT--')));let last=snap(),still=0;
+    for(let t=0;t<40&&still<3;t++){await new Promise(z=>setTimeout(z,500));const now=snap();if(now===last&&!timers.size)still++;else{still=0;last=now}}});
   const before=await p.evaluate(()=>{const o={};for(const [k,v] of window.__fakeDb.store)if(k.startsWith('research/pT--'))o[k]=JSON.stringify(v);return o});
 
   /* TEST 1: 100 kayıt varken 10 yeni kayıt → 110, eskiler değişmez */
