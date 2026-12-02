@@ -90,7 +90,7 @@ async function vkLock(key){try{const ref=db.doc('research_lock/'+key);if(typeof 
     const oid=new Set([...(O.persons||[]),...(O.companies||[])].map(e=>e.id));if(B&&![...(B.persons||[]),...(B.companies||[])].some(e=>oid.has(e.id)))B=null;
     /* yazılan kart bu tabandan türemiş olmalı (aynı kişi/şirket kimliklerini taşımalı); değilse taban yok sayılır, hiçbir kayıt silinmez */
     if(B){const bid=new Set([...(B.persons||[]),...(B.companies||[])].map(e=>e.id));if(![...(R.persons||[]),...(R.companies||[])].some(e=>bid.has(e.id)))B=null}
-    const who=(typeof getArastiran==='function'&&getArastiran())||'';VKG.stats={kept:0,ents:0};let r;try{r=vkMerge(B,R,O,who)}finally{}const st=VKG.stats;VKG.stats=null;const M=r.M;
+    const rj=JSON.stringify(R);const who=(typeof getArastiran==='function'&&getArastiran())||'';VKG.stats={kept:0,ents:0};let r;try{r=vkMerge(B,R,O,who)}finally{}const st=VKG.stats;VKG.stats=null;const M=r.M;
     /* toplu silme engeli: tek yazımda 2+ kişi/şirket çıkarılıyorsa çıkarma yapılmaz, kayıtlar geri konur ve uyarı verilir */
     if(r.del.length>=2&&!R._gmIzin){r.del.forEach(([k,e])=>(k==='p'?M.persons:M.companies).push(vkCl(e)));
       const nm=r.del.map(([,e])=>e.ad||e.unvan||'').filter(Boolean);
@@ -99,7 +99,8 @@ async function vkLock(key){try{const ref=db.doc('research_lock/'+key);if(typeof 
     M.pid=R.pid;M.idx=R.idx;M.updatedAt=R.updatedAt||new Date().toISOString();
     if(st.kept||st.ents){try{agAudit({ag:'denetci',act:'güvenli birleştirme',pid:R.pid,i:R.idx,note:(st.ents?st.ents+' kişi/şirket ve ':'')+st.kept+' dolu alan, eksik/bayat kopyayla silinmek üzereydi; korundu.'})}catch(e){}}
     const res=await _s(M);const js=JSON.stringify(M);VKG.base.set(R,js);
-    try{if(S.pid===R.pid&&!timers.has(R.idx)){const cur=S.research.get(R.idx);if(!cur||cur===R||!vkEq(cur,M)){const N=JSON.parse(js);VKG.base.set(N,js);S.research.set(R.idx,N);
+    /* kayıt sürerken bellekteki föy değiştiyse (ör. bu arada yapıştırma) bellek kopyası değiştirilmez; sıradaki kayıt onu yazar */
+    try{const live=S.research.get(R.idx);if(S.pid===R.pid&&!timers.has(R.idx)&&!(live&&JSON.stringify(live)!==rj)){const cur=live;if(!cur||!vkEq(cur,M)){/* içerik aynıysa bellek nesnesi değiştirilmez (açık pencereler aynı föyü tutmaya devam eder) */const N=JSON.parse(js);VKG.base.set(N,js);S.research.set(R.idx,N);
         if(S.sel===R.idx){const pane=document.getElementById('cardPane');if(!(pane&&pane.contains(document.activeElement)))setTimeout(()=>{try{renderCard(true)}catch(e){}},0)}}}}catch(e){}
     return res}})();
 /* toplu sonuç dosyaları: “bulunamadı” satırı dolu (var) kaydı silmez, geçmişe not düşer */
