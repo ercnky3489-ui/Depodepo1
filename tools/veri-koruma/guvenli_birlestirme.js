@@ -52,7 +52,7 @@ function vkMatch(L,e,kind){if(!e)return null;const byId=L.find(x=>x.id&&x.id===e
   return (v.length===10&&L.find(x=>String(x.vkn||'').replace(/\D/g,'')===v))||(m&&L.find(x=>String(x.mersis||'').replace(/\D/g,'')===m))||
     (e.unvan&&L.find(x=>!String(x.vkn||'').replace(/\D/g,'')&&typeof owNormUn==='function'&&owNormUn(x.unvan)===owNormUn(e.unvan)))||null}
 function vkEnts(BL,LL,OL,kind,who,del){const out=[],used=new Set();const hasB=!!BL;
-  for(const le of LL||[]){const oe=vkMatch((OL||[]).filter(x=>!used.has(x)),le,kind);const be=hasB?(BL.find(x=>x.id===le.id)||(oe&&BL.find(x=>x.id===oe.id))||null):null;
+  for(const le of LL||[]){const oe=vkMatch((OL||[]).filter(x=>!used.has(x)),le,kind);const be=hasB?(BL.find(x=>x.id===le.id)||null):null;/* taban yalnız aynı kimlikli (ondan türemiş) kayıt için geçerli */
     if(oe){used.add(oe);out.push(vkEnt(be,le,oe,!!be,who));continue}
     if(be&&vkEq(le,be))continue;/* başkası silmiş, yerelde dokunulmamış */
     out.push(vkCl(le))}
@@ -88,6 +88,8 @@ async function vkLock(key){try{const ref=db.doc('research_lock/'+key);if(typeof 
     if(!O){const res=await _s(R);try{VKG.base.set(R,JSON.stringify(R))}catch(e){}return res}
     /* geçici (veritabanından türetilmemiş) kartın tabanı yok sayılır: hiçbir kayıt silinmez */
     const oid=new Set([...(O.persons||[]),...(O.companies||[])].map(e=>e.id));if(B&&![...(B.persons||[]),...(B.companies||[])].some(e=>oid.has(e.id)))B=null;
+    /* yazılan kart bu tabandan türemiş olmalı (aynı kişi/şirket kimliklerini taşımalı); değilse taban yok sayılır, hiçbir kayıt silinmez */
+    if(B){const bid=new Set([...(B.persons||[]),...(B.companies||[])].map(e=>e.id));if(![...(R.persons||[]),...(R.companies||[])].some(e=>bid.has(e.id)))B=null}
     const who=(typeof getArastiran==='function'&&getArastiran())||'';VKG.stats={kept:0,ents:0};let r;try{r=vkMerge(B,R,O,who)}finally{}const st=VKG.stats;VKG.stats=null;const M=r.M;
     /* toplu silme engeli: tek yazımda 2+ kişi/şirket çıkarılıyorsa çıkarma yapılmaz, kayıtlar geri konur ve uyarı verilir */
     if(r.del.length>=2&&!R._gmIzin){r.del.forEach(([k,e])=>(k==='p'?M.persons:M.companies).push(vkCl(e)));
