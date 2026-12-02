@@ -6,7 +6,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='warning'||m.type()==='error')errs.push('console: '+m.text().slice(0,200))});
   await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
-  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
+  await p.addInitScript(()=>{window.__ioAuto={diger:true,yeni:true}});/* içe aktarma onay penceresi testte atlanır (eski davranış) */await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
   const mode=await p.evaluate(()=>!!db);ok(mode,'Paylaşımlı veritabanı modunda çalışıyor');
   /* iki büyük portföy: 2000 satır, zengin araştırma; 300 ortak TCKN */
   await p.evaluate(async()=>{const mk=async(pid,name,off)=>{const rows=[];for(let i=0;i<2000;i++){const t=String(10000000000+off+i);rows.push({i,ad:'BORÇLU KİŞİ ADI SOYADI '+(off+i),kimlik:t,sirket:false,m:'M'+i,m2:'',gib:'',anapara:null,toplam:1000+i,not:'',kef:[{ad:'KEFİL '+i,kimlik:String(20000000000+i),tur:'Kefil'}],x:{}})}
@@ -38,7 +38,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   await p.addScriptTag({path:path.join(__dirname,'node_modules/xlsx/dist/xlsx.full.min.js')});
   await p.evaluate(()=>{document.querySelectorAll('.modal-bg').forEach(x=>x.remove());hxSetMode(true)});await p.waitForFunction(()=>HX.ready===true,null,{timeout:30000});
   await p.evaluate(()=>hxShow('yukle'));await p.waitForTimeout(200);await p.setInputFiles('#hxFile',[path.join(__dirname,'fxhx','Dosya Durum Rapor.xlsx')]);await p.waitForFunction(()=>HXI.files.length>0&&!HXI.prog,null,{timeout:20000});
-  await p.click('[data-hx-act="commit"]');await p.click('.modal [data-m="ok"]');await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:60000});
+  await p.click('[data-hx-act="commit"]');/* eski sayım onayı kaldırıldı; liste onayı testte __ioAuto ile atlanır */await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:60000});
   await p.waitForFunction(()=>!!HX.bpf,null,{timeout:30000});
   const h=await p.evaluate(async()=>{await pccRun({force:true,why:'hx'});const c=PCC.res.conflicts.find(x=>x.id==='A:10000000146');return {pfs:PCC.res.pfs.map(x=>x.name),hx:(PCC.stats[HX_BPID]||{}).rows,c:c&&c.pids,err:PCC.err,ie:PCC.idxErr,dbErr:__fakeDb.errors.slice(0,3)}});
   console.log('    ',JSON.stringify(h));

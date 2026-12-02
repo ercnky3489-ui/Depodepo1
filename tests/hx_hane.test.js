@@ -13,10 +13,10 @@ const T=['KENDİSİ\t10000000146\tALİ\tYILMAZ\t1980-01-01\tAYŞE\t\tHASAN\t\tİ
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
-  const boot=async()=>{await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(__dirname,'node_modules/xlsx/dist/xlsx.full.min.js')});
+  const boot=async()=>{await p.addInitScript(()=>{window.__ioAuto={diger:true,yeni:true}});/* içe aktarma onay penceresi testte atlanır (eski davranış) */await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(__dirname,'node_modules/xlsx/dist/xlsx.full.min.js')});
     await p.evaluate(()=>{document.querySelectorAll('.modal-bg').forEach(x=>x.remove());hxSetMode(true)});await p.waitForFunction(()=>HX.ready===true,null,{timeout:20000})};
   await boot();await p.evaluate(()=>hxShow('yukle'));await p.waitForTimeout(150);await p.setInputFiles('#hxFile',[FX]);await p.waitForFunction(()=>HXI.files.length>0&&!HXI.prog);
-  await p.click('[data-hx-act="commit"]');await p.click('.modal [data-m="ok"]');await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});await p.waitForTimeout(1000);
+  await p.click('[data-hx-act="commit"]');/* eski sayım onayı kaldırıldı; liste onayı testte __ioAuto ile atlanır */await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});await p.waitForTimeout(1000);
   console.log('\n1) İçe aktarma merkezinde kart');
   await p.click('#bottomNav .bn.hxn[data-hxb="aktar"]');await p.waitForFunction(()=>S.screen==='aktar'&&!!document.querySelector('#aktarScreen .akt-sec'),null,{timeout:15000});await p.waitForTimeout(300);
   const cards=await p.evaluate(()=>[...document.querySelectorAll('#aktarScreen [data-ana-imp]')].map(x=>x.dataset.anaImp+':'+x.querySelector('b').textContent));

@@ -6,7 +6,7 @@ const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.route(/cdn\.jsdelivr\.net|fonts\.|cdnjs/,r=>r.abort());await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>localStorage.setItem('ia-arastiran','Kurgu'));
-  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
+  await p.addInitScript(()=>{window.__ioAuto={diger:false,yeni:false}});/* içe aktarma onay penceresi testte atlanır (eski davranış) */await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
   const VY='Dosyada vekil kaydınız bulunmamaktadır';
   const setup=await p.evaluate(async VY=>{hxSetMode(true);for(let t=0;t<40&&!HX.ready;t++)await new Promise(z=>setTimeout(z,150));
     const mk=(n,ad,durum)=>{const daire='İstanbul 1. İcra Dairesi',esasNo='2026/'+n;const caseId=hxCaseId(daire,esasNo);return {d:{id:'deb'+n,pid:HX_PID,n,caseId,dosyaId:String(1000+n),ad,tckn:'1000000000'+n,daire,esasNo,dosyaDurumu:durum},c:{id:caseId,pid:HX_PID,daire,esasNo}}};

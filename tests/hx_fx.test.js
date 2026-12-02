@@ -6,13 +6,13 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
-  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(__dirname,'node_modules/xlsx/dist/xlsx.full.min.js')});
+  await p.addInitScript(()=>{window.__ioAuto={diger:true,yeni:true}});/* içe aktarma onay penceresi testte atlanır (eski davranış) */await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(__dirname,'node_modules/xlsx/dist/xlsx.full.min.js')});
   await p.evaluate(()=>{document.querySelectorAll('.modal-bg').forEach(x=>x.remove());hxSetMode(true)});await p.waitForFunction(()=>HX.ready===true,null,{timeout:20000});
   console.log('\n1+2) Elmas yükleme ve veri akışı');
   await p.evaluate(()=>hxShow('yukle'));await p.waitForTimeout(150);await p.setInputFiles('#hxFile',[FX]);await p.waitForFunction(()=>HXI.files.length>0&&!HXI.prog);
   await p.evaluate(()=>{window._busySeen=0;window._lbl=[];const _fb=fxBusy;fxBusy=function(on,l){if(on){window._busySeen++;window._lbl.push(l)}return _fb.apply(this,arguments)};
     const _w=HXStore.saveCol;HXStore.saveCol=async function(){await new Promise(r=>setTimeout(r,120));return _w.apply(this,arguments)}});
-  await p.click('[data-hx-act="commit"]');await p.click('.modal [data-m="ok"]');await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});await p.waitForTimeout(500);
+  await p.click('[data-hx-act="commit"]');/* eski sayım onayı kaldırıldı; liste onayı testte __ioAuto ile atlanır */await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});await p.waitForTimeout(500);
   const bz=await p.evaluate(()=>({seen:window._busySeen,now:document.documentElement.classList.contains('fx-busy'),dia:!!document.querySelector('#fxLoad .fx-dia'),flow:!!document.querySelector('#fxFlow'),lt:(document.querySelector('#fxLoad .fx-lt')||{}).textContent}));
   const lb=await p.evaluate(()=>window._lbl);ok(lb.includes('HANSOFT verisi aktarılıyor…')&&!bz.now&&bz.dia&&bz.flow,'HANSOFT aktarımı yükleme göstergesini açtı, bitince kapandı',{lb,bz});
   await p.evaluate(()=>fxBusy(true,'Deneme…'));await p.waitForTimeout(700);

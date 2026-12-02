@@ -7,12 +7,12 @@ let which=OLD;const wrap=f=>'<!doctype html><html><head><meta charset=utf8></hea
   const U='http://127.0.0.1:'+srv.address().port+'/';
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:900}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
-  const boot=async()=>{await p.goto(U);await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(__dirname,'node_modules/xlsx/dist/xlsx.full.min.js')});
+  const boot=async()=>{await p.addInitScript(()=>{window.__ioAuto={diger:true,yeni:true}});/* içe aktarma onay penceresi testte atlanır (eski davranış) */await p.goto(U);await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(__dirname,'node_modules/xlsx/dist/xlsx.full.min.js')});
     await p.evaluate(()=>{document.querySelectorAll('.modal-bg').forEach(x=>x.remove());hxSetMode(true)});await p.waitForFunction(()=>HX.ready===true,null,{timeout:20000})};
   const closeModals=()=>p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(m=>m.remove()));
   await boot();
   await p.evaluate(()=>hxShow('yukle'));await p.waitForTimeout(150);await p.setInputFiles('#hxFile',[FX]);await p.waitForFunction(()=>HXI.files.length>0&&!HXI.prog);
-  await p.click('[data-hx-act="commit"]');await p.click('.modal [data-m="ok"]');await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});await p.waitForTimeout(1200);
+  await p.click('[data-hx-act="commit"]');/* eski sayım onayı kaldırıldı; liste onayı testte __ioAuto ile atlanır */await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});await p.waitForTimeout(1200);
   console.log('\n0) Eski sürüm: borçlu başına föy');
   await p.click('#bottomNav .bn.hxn[data-hxb="dosyalar"]');await p.waitForTimeout(1200);
   const o0=await p.evaluate(()=>({pid:S.pid,n:S.debtors.filter(d=>d.m).length}));ok(o0.n===5,'eski föy: 5 borçlu satırı',o0);

@@ -6,10 +6,10 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
-  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(__dirname,'node_modules/xlsx/dist/xlsx.full.min.js')});
+  await p.addInitScript(()=>{window.__ioAuto={diger:true,yeni:true}});/* içe aktarma onay penceresi testte atlanır (eski davranış) */await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(__dirname,'node_modules/xlsx/dist/xlsx.full.min.js')});
   await p.evaluate(()=>{document.querySelectorAll('.modal-bg').forEach(x=>x.remove());hxSetMode(true)});await p.waitForFunction(()=>HX.ready===true,null,{timeout:20000});
   const imp=async()=>{await p.evaluate(()=>hxShow('yukle'));await p.waitForTimeout(150);await p.setInputFiles('#hxFile',[FX]);await p.waitForFunction(()=>HXI.files.length>0&&!HXI.prog);
-    const can=await p.evaluate(()=>!document.querySelector('[data-hx-act="commit"]').disabled);if(can){await p.click('[data-hx-act="commit"]');await p.click('.modal [data-m="ok"]');await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000})}else await p.click('[data-hx-act="clear"]');await p.waitForTimeout(1500)};
+    const can=await p.evaluate(()=>!document.querySelector('[data-hx-act="commit"]').disabled);if(can){await p.click('[data-hx-act="commit"]');/* eski sayım onayı kaldırıldı; liste onayı testte __ioAuto ile atlanır */await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000})}else await p.click('[data-hx-act="clear"]');await p.waitForTimeout(1500)};
   await imp();
   console.log('\n1) İstanbul menüsünde İçe Aktarma');
   const btn=await p.evaluate(()=>{const b=document.querySelector('#bottomNav .bn.hxn[data-hxb="aktar"]');return b?[b.textContent.trim(),getComputedStyle(b).display]:null});ok(btn&&/İçe Aktarma/.test(btn[0])&&btn[1]!=='none','İstanbul menüsünde “İçe Aktarma” görünüyor',btn);

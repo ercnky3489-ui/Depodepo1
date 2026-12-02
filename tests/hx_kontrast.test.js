@@ -5,11 +5,11 @@ const H=__dirname;const APP=path.resolve(process.argv[2]);const FX=['Dosya Durum
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1000}});
   await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
-  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(H,'node_modules/xlsx/dist/xlsx.full.min.js')});
+  await p.addInitScript(()=>{window.__ioAuto={diger:true,yeni:true}});/* içe aktarma onay penceresi testte atlanır (eski davranış) */await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(H,'node_modules/xlsx/dist/xlsx.full.min.js')});
   await p.addStyleTag({content:'.toast{display:none!important}*{transition:none!important;animation:none!important}'});
   await p.evaluate(()=>{document.querySelectorAll('.modal-bg').forEach(x=>x.remove());hxSetMode(true)});await p.waitForFunction(()=>HX.ready===true,null,{timeout:20000});
   await p.evaluate(()=>hxShow('yukle'));await p.waitForTimeout(150);await p.setInputFiles('#hxFile',FX);await p.waitForFunction(()=>HXI.files.length>=4&&!HXI.prog,null,{timeout:20000});
-  await p.click('[data-hx-act="commit"]');await p.click('.modal [data-m="ok"]');await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});await p.waitForTimeout(800);
+  await p.click('[data-hx-act="commit"]');/* eski sayım onayı kaldırıldı; liste onayı testte __ioAuto ile atlanır */await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});await p.waitForTimeout(800);
   await p.evaluate(()=>{HX.data.hx_research.push({id:'t1',debtorId:'d1001',type:'ortaklik',alan:{'Firma Unvanı':'ÖRNEK LTD. ŞTİ.','Aktif mi':'Aktif'}})});
   await p.click('#bottomNav .bn.hxn[data-hxb="dosyalar"]');await p.waitForFunction(()=>S.pid===HX_BPID&&S.debtors.length>0,null,{timeout:20000});await p.waitForTimeout(400);
   await p.evaluate(()=>{const d=S.debtors.find(x=>x.m2==='2024/1111');const R=getR(d.i);R.durum='devam';delete R._fresh;touch(R)});

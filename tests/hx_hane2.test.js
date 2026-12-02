@@ -11,7 +11,7 @@ const T=U.replace(/26237484826/g,'10000000146')+`\n"=""40000000442""";Bulunamad�
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
-  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(__dirname,'node_modules/xlsx/dist/xlsx.full.min.js')});
+  await p.addInitScript(()=>{window.__ioAuto={diger:true,yeni:true}});/* içe aktarma onay penceresi testte atlanır (eski davranış) */await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(__dirname,'node_modules/xlsx/dist/xlsx.full.min.js')});
   await p.evaluate(()=>{document.querySelectorAll('.modal-bg').forEach(x=>x.remove());hxSetMode(true)});await p.waitForFunction(()=>HX.ready===true,null,{timeout:20000});
   console.log('\n1) Sizin örneğiniz birebir okunuyor');
   const r=await p.evaluate(t=>parseHane(t),U);console.log('   ',JSON.stringify(r.map(x=>[x.yakinlik||'KENDİSİ',x.kimlik,x.ad,x.dogum,x.anneAdi,x.anneTckn,x.babaAdi,x.babaTckn,x.dogumYeri,x.sq])));
@@ -23,7 +23,7 @@ const T=U.replace(/26237484826/g,'10000000146')+`\n"=""40000000442""";Bulunamad�
   ok(await p.evaluate(t=>anaDetect(t),U)==='hane','Dosya bırakma alanı bu biçimi hane olarak tanıyor');
   console.log('\n2) İçe aktarma: eşleşme ve ekleme (TCKN ALİ ve EMRE’ye uyarlanmış örnek)');
   await p.evaluate(()=>hxShow('yukle'));await p.waitForTimeout(150);await p.setInputFiles('#hxFile',[FX]);await p.waitForFunction(()=>HXI.files.length>0&&!HXI.prog);
-  await p.click('[data-hx-act="commit"]');await p.click('.modal [data-m="ok"]');await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});await p.waitForTimeout(800);
+  await p.click('[data-hx-act="commit"]');/* eski sayım onayı kaldırıldı; liste onayı testte __ioAuto ile atlanır */await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});await p.waitForTimeout(800);
   await p.click('#bottomNav .bn.hxn[data-hxb="aktar"]');await p.waitForTimeout(600);await p.click('#aktarScreen [data-ana-imp="hane"]');await p.waitForSelector('#hbkTxt');
   await p.fill('#hbkTxt',T);await p.click('#hbkPrevBtn');await p.waitForTimeout(300);
   const sum=await p.evaluate(()=>document.querySelector('#hbkPrev .gbk-sum').innerText.replace(/\s+/g,' '));ok(/2 hane eşlendi/.test(sum)&&/3 hane bireyi/.test(sum),'2 hane eşlendi, 3 birey (“Bulunamadı” satırı atlandı)',sum);

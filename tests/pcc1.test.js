@@ -7,7 +7,7 @@ const T1='11111111110',T2='22222222220',T3='33333333330',TK='44444444440',T9='99
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
-  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
+  await p.addInitScript(()=>{window.__ioAuto={diger:true,yeni:true}});/* içe aktarma onay penceresi testte atlanır (eski davranış) */await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
   await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
   console.log('\nTEST 10) Veri yokken sıfır, sahte istatistik yok');
   const z=await p.evaluate(async()=>{const r=await pccRun({force:true});return {n:r.conflicts.length,c:Object.values(r.counts).reduce((a,x)=>a+x.kesin+x.olasi,0),pf:r.pfs.length}});
@@ -61,7 +61,7 @@ const T1='11111111110',T2='22222222220',T3='33333333330',TK='44444444440',T9='99
   ok(t7.why==='portföy yüklendi'&&t7.pids&&t7.pids.join()==='pA,pB,pC,pD','Yeni portföy yüklenince otomatik karşılaştırıldı; AHMET artık 4 portföyde',t7);
   await p.evaluate(()=>hxShow('yukle'));await p.waitForTimeout(150);await p.setInputFiles('#hxFile',[FX]);await p.waitForFunction(()=>HXI.files.length>0&&!HXI.prog);
   const runs1=await p.evaluate(()=>PCC.state.runs.length);
-  await p.click('[data-hx-act="commit"]');await p.click('.modal [data-m="ok"]');await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});
+  await p.click('[data-hx-act="commit"]');/* eski sayım onayı kaldırıldı; liste onayı testte __ioAuto ile atlanır */await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});
   await p.waitForFunction(n=>PCC.state.runs.length>n&&!PCC.running&&PCC.res.pfs.some(x=>x.hx),runs1,{timeout:20000});
   const hx=await p.evaluate(()=>{const c=PCC.res.conflicts.find(x=>x.id==='A:10000000146');return c&&c.pids.slice().sort()});
   ok(hx&&hx.includes('pD')&&hx.some(x=>/^pistanbul/.test(x)),'HANSOFT yüklemesi sonrası: ALİ YILMAZ İstanbul föyü ile Portföy D arasında ortak müşteri',hx);
