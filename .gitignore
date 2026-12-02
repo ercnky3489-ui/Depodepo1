@@ -10,3 +10,4 @@ tests/_bulut/
 tests/*.pdf
 rapor/
 tests/_asama*.png
+tests/_ap*.png
