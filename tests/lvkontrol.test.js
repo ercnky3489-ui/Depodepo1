@@ -1,4 +1,4 @@
-/* Levha tutarlılık: SGK yetkili / MERSİS / TSG kaydı olan kişide eski ya da otomatik “levha yok” → sorgulanmadı; ajan bulur, uyarır, düzeltir (kurgusal) — node lvkontrol.test.js <app.html> */
+/* Levha tutarlılık: SGK yetkili / MERSİS / TSG kaydı olan kişide eski ya da otomatik “levha yok” → “yeniden sorgulanmalı” işareti; önceki sonuç SİLİNMEZ; ajan bulur, uyarır (kurgusal) — node lvkontrol.test.js <app.html> */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
 const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{fail++;console.log('  ✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,700):''))}};
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
@@ -23,13 +23,14 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
   await p.evaluate(async()=>{await flushAll&&flushAll()}).catch(()=>{});await p.waitForTimeout(800);
   let r=await p.evaluate(async()=>{const out={};for(const i of [0,1,2,3,4]){const L=await pccLoadResearch('pB',5);const R=L.find(x=>x.idx===i)||S.research.get(i);const o=R.persons[0].src.levha;out[i]=o.s+'|'+(o._re||'')}
     const st=AG.st.ag.lvkontrol;const tasks=[...AG.tasks.values()].filter(t=>t.ag==='lvkontrol'&&t.s==='acik').length;const al=(AG.st.alerts||[]).find(a=>/levha/.test(a.txt));return {out,st:{s:st.s,note:st.note},tasks,al:al&&al.txt}});
-  ok(r.out[0]==='|SGK yetkili'&&r.out[1]==='|MERSİS'&&r.out[4]==='|Ticaret Sicili Gazetesi','Otomatik/eski “levha yok” + SGK yetkili / MERSİS / TSG → levha “sorgulanmadı”ya döndü',r.out);
+  ok(r.out[0]==='yok|SGK yetkili'&&r.out[1]==='yok|MERSİS'&&r.out[4]==='yok|Ticaret Sicili Gazetesi','Otomatik/eski “levha yok” + SGK yetkili / MERSİS / TSG → “yeniden sorgulanmalı” işaretlendi, önceki “yok” SİLİNMEDİ',r.out);
   ok(r.out[2]==='yok|'&&r.out[3]==='yok|','TSG kaydından sonra elle girilen “yok” ve olumlu kaydı olmayan kişi değişmedi',r.out);
-  ok(/düzeltildi/.test(r.st.note)&&r.tasks===3&&/geri alındı/.test(r.al||''),'Ajan uyardı (uyarı + 3 görev) ve sağlık notu yazdı',r);
-  r=await p.evaluate(async()=>JSON.stringify((await agAuditLoad()).rows||[]).match(/levha bakılacaklara geri alındı/g));ok(r&&r.length===3,'Her düzeltme denetim kaydına yazıldı',r&&r.length);
+  ok(/yeniden sorgulanmalı/.test(r.st.note)&&r.tasks===3&&/korundu/.test(r.al||''),'Ajan uyardı (uyarı + 3 görev) ve sağlık notu yazdı',r);
+  r=await p.evaluate(async()=>JSON.stringify((await agAuditLoad()).rows||[]).match(/levha yeniden sorgulanmalı işaretlendi/g));ok(r&&r.length===3,'Her düzeltme denetim kaydına yazıldı',r&&r.length);
   /* kartta: SGK yetkili gelince otomatik levha yok kendiliğinden geri alınır, GİB otomatiği tekrar “yok” yazmaz */
   r=await p.evaluate(()=>{showScreen('dosyalar');select(3);const R=cur();const e=R.persons[0];e.src.sgkyet={s:'var',n:'',t:Date.now()};touch(R);renderCard(true);gibAutoYok(e,'yok');touch(R);renderCard(true);return e.src.levha});
-  ok(r.s===''&&/SGK/.test(r._re||''),'Kartta SGK yetkili girilince levha hemen “sorgulanmadı”; GİB otomatiği tekrar “yok” yazmadı',r);
-  r=await p.evaluate(()=>{const R=cur();const e=R.persons[0];e.src.levha={s:'yok',n:'',t:Date.now()+1000};touch(R);renderCard(true);return e.src.levha.s});
+  ok(r.s==='yok'&&/SGK/.test(r._re||''),'Kartta SGK yetkili girilince levha “yeniden sorgulanmalı” işaretlendi, önceki sonuç korundu',r);
+  r=await p.evaluate(()=>{showScreen('asama');S.asK='yt';S.asView='levha';renderAsama();return lvState(cur().persons[0])});ok(r==='','İşaretli kişi Aşamalar levha panosunda “Bakılacak” sütununda',r);
+  r=await p.evaluate(()=>{showScreen('dosyalar');select(3);const R=cur();const e=R.persons[0];e.src.levha={s:'yok',n:'',t:Date.now()+1000};touch(R);renderCard(true);return e.src.levha.s});
   ok(r==='yok','Sonradan levhaya elle bakıp “yok” derseniz kalıcı',r);
   ok(!errs.length,'Sayfa hatası yok',errs);console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});
