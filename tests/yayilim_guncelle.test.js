@@ -44,7 +44,9 @@ const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(
   const pd=props.find(x=>x.ad==='KURGU D'&&x.k==='gib');ok(pd&&/terk/i.test(pd.l),'Hedefte potansiyel varken TERK (istihbarata göre daha güçlü) öneri olarak geldi',props);
   ok(!props.some(x=>x.ad==='KURGU C'&&x.k==='gib'),'Hedefte zaten FAAL olan kişiye daha zayıf “potansiyel” önerilmedi',props);
   /* onayla ve aktar */
-  for(const id of [pa&&pa.id,pb&&pb.id,pd&&pd.id].filter(Boolean)){await p.evaluate(id=>{window.__c=agConfirm;agConfirm=async()=>true;return agPropAct(id,'ok')},id);await p.waitForTimeout(600)}
+  for(const id of [pa&&pa.id,pb&&pb.id].filter(Boolean)){await p.evaluate(id=>{window.__c=agConfirm;agConfirm=async()=>true;return agPropAct(id,'ok')},id);await p.waitForTimeout(600)}
+  /* potansiyel → TERK: TOPLU onay yolundan (agBulkRun) — eskiden “mevcut” deyip yazmıyordu */
+  const bulk=await p.evaluate(async id=>{const r=await agBulkRun([id]);return r||null},pd&&pd.id);await p.waitForTimeout(800);
   await p.evaluate(()=>flushAll());await p.waitForTimeout(1500);
   const r=await p.evaluate(async()=>{await openPortfolio('pI');select(1);await new Promise(z=>setTimeout(z,400));const R=cur();const f=n=>R.persons.find(x=>x.ad===n);const A=f('KURGU A'),B=f('KURGU B'),C=f('KURGU C');
     return {aS:A.src.gib.s,aD:(A.gibData||{}).durum,aN:A.src.gib.n,aH:(A.sorguGecmis||[]).filter(h=>h.k==='gib').map(h=>h.eski.s+'→'+h.yeni.s),
@@ -52,6 +54,6 @@ const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(
   ok(r.aS==='var'&&r.aD==='FAAL','GİB sonucu “yok”tan FAAL’e güncellendi (filtrelerde artık FAAL görünür)',r);
   ok(/önceki sonuç: Yok/.test(r.aN)&&/Ajan yayılımı/.test(r.aN)&&r.aH.includes('yok→var'),'Önceki “yok” sonucu notta ve sorgu geçmişinde saklandı; kaynak notu eklendi',r);
   ok(r.bS==='var'&&r.bL===1&&/önceki sonuç: Yok/.test(r.bN)&&r.bH,'Levha “yok”tan “var”a güncellendi, levha satırı eklendi, önceki sonuç saklandı',r);
-  ok(r.dD==='TERK'&&r.dG.includes('POTANSİYEL'),'Potansiyel → TERK güncellendi, önceki POTANSİYEL bilgisi saklandı',r);
+  ok(r.dD==='TERK'&&r.dG.includes('POTANSİYEL'),'TOPLU onayla: potansiyel → TERK güncellendi (artık “mevcut” demiyor), önceki POTANSİYEL saklandı',{r,bulk});
   ok(r.cD==='FAAL'&&r.np===4,'Diğer kişilere dokunulmadı, kimse silinmedi',r);
   ok(!errs.length,'Sayfa hatası yok',errs);console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});
