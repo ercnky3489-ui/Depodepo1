@@ -1,4 +1,4 @@
-/* ===== ▦ PANO (Genel bakış › Özet’in yanında alt sekme): eksik haritası + günlük ilerleme ve devir özeti =====
+/* ===== ▦ PANO (Genel bakış › Özet’te, sayı kutularının altında): eksik haritası + günlük ilerleme ve devir özeti =====
    - Eksik haritası: açık portföyde kaynak başına “gereken / bakılan / eksik” (föy kontrol şeridiyle aynı kural, fsPerson/fsCompany).
      Eksik sayısına tıklayınca o eksiklerin listesi açılır, satırdan föye gidilir.
    - Günlük ilerleme: seçilen günde föy işlem kayıtlarından sayılan GİB / levha / MERSİS / SGK yetkili girişleri (otomatik ve ajan kayıtları sayılmaz).
@@ -42,9 +42,9 @@ function apnCss(){if(document.getElementById('apnCss'))return;const st=document.
 .apn-kc{background:#0A1511;border:1px solid #1A3328;border-radius:12px;padding:10px 12px}.apn-kc b{display:block;font-size:22px;color:#39FF9F}.apn-kc span{color:#8FA89C;font-size:12px}
 .apn-dv{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #1A3328}.apn-row{display:flex;gap:8px}
 @media(max-width:700px){.apn-h,.apn-r{grid-template-columns:1.2fr .6fr .6fr .9fr;}.apn-h span:last-child,.apn-p{display:none}}`;document.head.appendChild(st)}
-function apnPanoHTML(sub){return `<div class="hx-wrap hx-wide">${typeof hxHead==='function'?hxHead('Pano'):'<h2>Pano</h2>'}${sub||''}${S.debtors.length?apnHTML():'<div class="hx-empty">Önce bir portföy açın; pano açık portföyün föylerinden hesaplanır.</div>'}</div>`}
-function apnRender(){try{const el=document.getElementById('hxScreen');if(!el||HX.view!=='pano')return;apnCss();const nav=el.querySelector('.hx-subnav');el.innerHTML=apnPanoHTML(nav?nav.outerHTML:'')}catch(x){console.warn('pano',x)}}
-(function(){if(typeof hxRender!=='function')return;const _r=hxRender;hxRender=function(){const r=_r.apply(this,arguments);if(typeof HX!=='undefined'&&HX.view==='pano')apnRender();return r}})();
+function apnRender(){try{const el=document.getElementById('hxScreen');if(!el||typeof HX==='undefined'||HX.view!=='genel'||!S.debtors.length)return;apnCss();
+  el.querySelectorAll('.apn').forEach(x=>x.remove());const k=el.querySelector('.hx-kpis');const h=apnHTML();if(k)k.insertAdjacentHTML('afterend',h);else{const w=el.querySelector('.hx-wrap');if(w)w.insertAdjacentHTML('beforeend',h)}}catch(x){console.warn('pano',x)}}
+(function(){if(typeof hxRender!=='function')return;const _r=hxRender;hxRender=function(){if(typeof HX!=='undefined'&&HX.view==='pano')HX.view='genel';const r=_r.apply(this,arguments);if(typeof HX!=='undefined'&&HX.view==='genel')apnRender();return r}})();
 function apnList(title,rows,cols){const r=modal(`<h3>${esc(title)} · ${rows.length}</h3><div class="an-mlist" style="max-height:60vh;overflow:auto">${rows.slice(0,800).map(x=>`<button type="button" class="an-row" data-ana-open="${x.i}"><b>${esc(x.a)}</b><span class="an-m">${esc(x.b)}</span></button>`).join('')||'<div class="hint">Kayıt yok.</div>'}</div><div class="acts"><button class="btn primary" data-m="no">Kapat</button></div>`,(m,bg,close)=>close());
   r.bg.addEventListener('click',e=>{const o=e.target.closest('[data-ana-open]');if(o){r.close();anaOpen(o.dataset.anaOpen)}})}
 function apnDoneRows(){const sc=apnScan();return sc.done.map(x=>{const R=x.R;const ents=[...(R.persons||[]),...(R.companies||[])];

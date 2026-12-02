@@ -1,4 +1,4 @@
-/* Genel bakış › “▦ Pano” alt sekmesi (Özet’in yanında): eksik haritası + günlük ilerleme / devir; “Portföy Dosya Takibi” alt sekmesi ve Analiz’deki Borçlu tablosu kaldırıldı (kurgusal).
+/* Genel bakış › Özet: sayı kutularının altında pano (eksik haritası + günlük ilerleme / devir); “Pano” ve “Portföy Dosya Takibi” alt sekmeleri yok; Analiz’deki Borçlu tablosu kaldırıldı (kurgusal).
    node pano.test.js <app.html> */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
 const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{fail++;console.log('  ✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,800):''))}};
@@ -22,15 +22,15 @@ const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(
   ok(await p.evaluate(()=>{showScreen('analiz');return !document.getElementById('ixtBox')&&!/Borçlu tablosu/.test(document.getElementById('analizScreen').innerText)}),'Analiz ve İstatistikler’de Borçlu tablosu kaldırıldı');
   await p.evaluate(()=>{hxSetMode(true);hxShow('genel')});await p.waitForTimeout(800);
   let r=await p.evaluate(()=>[...document.querySelectorAll('#hxScreen .hx-subnav [data-hxsub]')].map(b=>b.dataset.hxsub+':'+b.textContent.trim()));
-  ok(r.includes('genel:◈ Özet')&&r.includes('pano:▦ Pano')&&!r.some(x=>/^takip:/.test(x)),'Özet’in yanında “▦ Pano” alt sekmesi var; “Portföy Dosya Takibi” alt sekmesi kaldırıldı',r);
-  await p.click('#hxScreen [data-hxsub="pano"]');await p.waitForTimeout(600);
-  r=await p.evaluate(()=>{const el=document.getElementById('hxScreen');const rows=[...el.querySelectorAll('.apn-r')].map(x=>[...x.children].map(c=>c.textContent.trim()).slice(0,4).join('|'));
-    return {cur:(el.querySelector('[data-hxsub="pano"]')||{}).getAttribute&&el.querySelector('[data-hxsub="pano"]').getAttribute('aria-current'),rows,k:[...el.querySelectorAll('.apn-kc')].map(x=>x.innerText.replace(/\s+/g,' ')),dv:(el.querySelector('.apn-dv')||{}).innerText}});
-  ok(r.cur==='page'&&r.rows.length===5,'Pano açıldı, sekme seçili; eksik haritasında 5 kaynak satırı',r);
+  ok(JSON.stringify(r)==='["genel:◈ Özet"]','Alt sekmede yalnız Özet var (Pano ve Portföy Dosya Takibi sekmesi yok)',r);
+  r=await p.evaluate(()=>{const el=document.getElementById('hxScreen');const k=el.querySelector('.hx-kpis');const a=el.querySelector('.apn');const two=el.querySelector('.hx-two');
+    const rows=[...el.querySelectorAll('.apn-r')].map(x=>[...x.children].map(c=>c.textContent.trim()).slice(0,4).join('|'));
+    return {afterKpis:!!(k&&a&&k.nextElementSibling===a),beforeTwo:!!(two&&a&&(a.compareDocumentPosition(two)&Node.DOCUMENT_POSITION_FOLLOWING)),rows,k:[...el.querySelectorAll('.apn-kc')].map(x=>x.innerText.replace(/\s+/g,' ')),dv:(el.querySelector('.apn-dv')||{}).innerText}});
+  ok(r.afterKpis&&r.beforeTwo&&r.rows.length===5,'Pano Özet’te: sayı kutularının hemen altında, “Hacze giden yol”un üstünde',r);
   ok(r.rows.some(x=>/^GİB\|3\|2\|1 eksik/.test(x))&&r.rows.some(x=>/^Kişi levhası\|2\|1\|1 eksik/.test(x)),'Eksik haritası sayıları doğru (GİB 2/3, kişi levhası 1/2)',r.rows);
   ok(r.k.some(x=>/^2 GİB/.test(x))&&r.k.some(x=>/^1 Levha/.test(x))&&r.k.some(x=>/^2 dosyada işlem/.test(x)),'Bugünkü ilerleme: 2 GİB, 1 levha, 2 dosya (otomatik kayıt sayılmadı)',r.k);
   ok(/Sorguları tamamlanan dosyalar · 1/.test(r.dv||''),'Sorguları tamamlanan dosya: 1',r.dv);
-  await p.screenshot({path:path.join(__dirname,'_pano.png')});
+  await p.evaluate(()=>{const a=document.querySelector('#hxScreen .apn');if(a)a.scrollIntoView()});await p.screenshot({path:path.join(__dirname,'_pano.png')});
   await p.click('#hxScreen [data-apn-miss="gib"]');await p.waitForTimeout(300);
   r=await p.evaluate(()=>({h:(document.querySelector('.modal h3')||{}).textContent,t:(document.querySelector('.modal .an-mlist')||{}).innerText}));ok(/Eksik · GİB · 1/.test(r.h||'')&&/CEMİL KURGU/.test(r.t||''),'Eksik sayısına tıklayınca liste açıldı',r);
   await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
