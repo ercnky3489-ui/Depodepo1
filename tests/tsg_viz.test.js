@@ -27,7 +27,7 @@ const TXT=head('10.01.2012')+`Konu: Yeni Kuruluş\n\nSermaye: 20.000,00 TL\n\nKu
   await p.evaluate(async TXT=>{await openPortfolio('pA');const id='pA--1--gz1xxxxxxxxxxxxxxxxx';const ana=tsgParse([{p:1,gp:1,t:TXT}]);ana.v=TSG_PV;const an=await TSGS.putAna(id,ana);
     await TSGS.set('tsg_txt',id+'__1',{doc:id,p:1,t:TXT,hdr:'',conf:90,mode:'ocr',lines:[]});await TSGS.set('tsg_bin',id+'__0',{doc:id,k:0,s:'JVBERi0xLjQK'});
     await TSGS.set('tsg_doc',id,{id,pid:'pA',idx:1,hash:'gz1xxxxxxxxxxxxxxxxxxxx',name:'gazete.pdf',size:1048576,pages:1,uploadedAt:'2026-11-20T10:00:00Z',status:'tamam',n:1,an,ilanN:ana.ilanlar.length,mode:'ocr',conf:90,gTarih:'12.03.2019',gSayi:'9812'});
-    showScreen('asama');S.asK='ts';TSG.hub.docs=null;TSG.hub.tab='sirket';renderAsama()},TXT);
+    showScreen('asama');S.asK='ts';TSG.hub.docs=null;TSG.hub.tab='sirket';TSG.hub.st='';renderAsama()},TXT);
   await p.waitForTimeout(4000);
   const v=await p.evaluate(()=>{const rows=[...document.querySelectorAll('#tsHub .tsh-t tbody tr')];return rows.map(r=>({un:(r.querySelector('td b')||{}).textContent,mud:(r.querySelector('.tsh-mud')||{}).textContent||'',fy:[...r.querySelectorAll('.tsh-fy')].map(x=>x.textContent.replace(' →','').trim()),st:(r.querySelector('.tsh-s')||{}).textContent,
     cell:(r.querySelector('td.tsv-td')||{}).textContent||'',tl:[...r.querySelectorAll('.tsv-tl i b')].map(x=>x.textContent),sp:!!r.querySelector('.tsv-sp svg'),sen:(r.querySelector('.tsv-sen')||{}).textContent||''}))});
@@ -44,6 +44,16 @@ const TXT=head('10.01.2012')+`Konu: Yeni Kuruluş\n\nSermaye: 20.000,00 TL\n\nKu
   const ln=await p.evaluate(async()=>{const x=await TSGS.get('tsg_doc','pA--0--gz1xxxxxxxxxxxxxxxxx');const y=await TSGS.get('tsg_doc','pA--2--gz1xxxxxxxxxxxxxxxxx');return {z:x&&x.src,b:!!y}});
   ok(ln.z==='pA--1--gz1xxxxxxxxxxxxxxxxx'&&!ln.b,'Föyden yüklenen gazete şirketin geçtiği diğer föye de bağlandı (ilgisiz föye bağlanmadı)',ln);
   const nofill=await p.evaluate(()=>{const c=S.research.get(0).companies[0];return {kurulus:c.kurulus,ts:(c.src&&c.src.tsg||{}).s||''}});ok(!nofill.kurulus,'Bağlanınca föy bilgileri kendiliğinden yazılmadı',nofill);
+  /* Kaynaklar listesi yok; üç kutu (bakılmadı · gazete var · gazete yok), varsayılan “bakılmadı”; yuvarlakta bakılan sayısı */
+  const ui=await p.evaluate(()=>{TSG.hub.st='no';renderAsama();const m=document.querySelector('#asamaScreen .as-menu');const ts=document.querySelector('#asamaScreen .as-med[data-as="ts"]');
+    return {menu:!!m&&getComputedStyle(m).display!=='none',st:[...document.querySelectorAll('#tsHub .tsh-st')].map(b=>b.querySelector('span').textContent+(b.classList.contains('on')?'*':'')),
+      rows:[...document.querySelectorAll('#tsHub .tsh-t tbody tr')].map(r=>(r.querySelector('td b')||{}).textContent),mc:ts&&ts.querySelector('.as-mc').textContent,sm:ts&&ts.querySelector('small').textContent}});
+  ok(!ui.menu,'Sol “Kaynaklar” listesi görünmüyor',ui.menu);
+  ok(JSON.stringify(ui.st)===JSON.stringify(['bakılmadı*','gazete var','gazete yok']),'Üç kutu: bakılmadı (seçili) · gazete var · gazete yok; “bütün dosyalar” yok',ui.st);
+  ok(ui.rows.length===1&&/ALFA/.test(ui.rows[0]),'Varsayılan liste yalnız bakılmamış şirketler',ui.rows);
+  ok(ui.mc==='1'&&/1 \/ 2 şirket bakıldı/.test(ui.sm),'Tic. Sicil Gaz. yuvarlağında bakılan şirket sayısı',ui);
+  await p.screenshot({path:path.join(__dirname,'_viz0.png')});
+  await p.evaluate(()=>{TSG.hub.st='';renderAsama()});await p.waitForTimeout(800);
   await p.evaluate(()=>document.getElementById('tsHub').scrollIntoView());await p.screenshot({path:path.join(__dirname,'_viz1.png')});
   /* föyün içinde aynı görünüm */
   await p.evaluate(()=>{showScreen('dosyalar');select(0);S.tab='tsg';renderCard()});await p.waitForTimeout(3000);

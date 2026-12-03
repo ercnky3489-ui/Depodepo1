@@ -30,7 +30,7 @@ const mk=(sn,un,t,konu,srm)=>`Ankara Ticaret Sicili\nMemurluğundan\n\nSicil No:
   ok(r0[2].adr==='DOLU ADRES (dokunulmamalı)'&&r0[0].adr&&r0[0].adr!==r0[2].adr,'Boş adres doldu, dolu adres ezilmedi',r0);
   ok(r0[3].n===0,'İlgisiz föye hiçbir şey yazılmadı',r0[3]);
   /* 2) Aşamalar: aynı ada sahip föyler dosya no ile ayrılır; şirkete tıklayınca föyde o şirketin detayı */
-  await p.evaluate(()=>{showScreen('asama');S.asK='ts';TSG.hub.docs=null;TSG.hub.tab='sirket';renderAsama()});await p.waitForTimeout(3500);
+  await p.evaluate(()=>{showScreen('asama');S.asK='ts';TSG.hub.docs=null;TSG.hub.tab='sirket';TSG.hub.st='';renderAsama()});await p.waitForTimeout(3500);
   const fy=await p.evaluate(()=>{const r=[...document.querySelectorAll('#tsHub .tsh-t tbody tr')].find(x=>/POLAR/.test(x.textContent));return r&&[...r.querySelectorAll('.tsh-fy')].map(x=>x.textContent.trim())});
   ok(fy&&fy.length===3&&fy.filter(x=>/TÜRKAN ASLAN · #10[12]/.test(x)).length===2,'Aynı adlı iki föy dosya numarasıyla ayrı ayrı görünüyor',fy);
   await p.click('#tsHub tr:has-text("POLAR") td.tsh-cog b');await p.waitForTimeout(3500);

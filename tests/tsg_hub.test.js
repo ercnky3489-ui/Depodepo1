@@ -23,7 +23,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
     await put('h2','iki.pdf',mk('777001','KEFİL ANONİM ŞİRKETİ','01.02.2012','Yeni Kuruluş'));
     await put('h3','uc.pdf',mk('999001','BAŞKA TİCARET LİMİTED ŞİRKETİ','01.02.2013','Yeni Kuruluş'))});
   await p.reload();await p.waitForTimeout(1500);
-  await p.evaluate(async()=>{await openPortfolio('pA');showScreen('asama');S.asK='ts';renderAsama()});await p.waitForTimeout(2500);
+  await p.evaluate(async()=>{await openPortfolio('pA');showScreen('asama');S.asK='ts';TSG.hub.st='';renderAsama()});await p.waitForTimeout(2500);
   /* 1) şirketler */
   const L=await p.evaluate(()=>[...document.querySelectorAll('#tsHub .tsh-t tbody tr')].map(r=>r.textContent));
   const has=(t,k)=>L.some(x=>x.includes(t)&&x.includes(k));
