@@ -46,5 +46,11 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   const dlg2=await p.evaluate(()=>{const m=document.querySelector('.modal-bg .modal');return m&&m.textContent});ok(dlg2&&/dort\.pdf/.test(dlg2)&&/föy 2/.test(dlg2)&&!/bir\.pdf/.test(dlg2),'"Tüm föylerde" başka föydeki PDF\'i de listeliyor (silinmiş olanı değil)',dlg2&&dlg2.slice(0,500));
   await p.click('.modal-bg [data-m="no"]');await p.waitForTimeout(300);
   const d4=await p.evaluate(async()=>!!(await TSGS.get('tsg_bin','pA--1--d4__0')));ok(d4,'Vazgeç → hiçbir şey silinmedi');
+  /* gazete PDF'i olmayan föy: satır ve "Tüm föylerde…" yine görünüyor */
+  await p.evaluate(async()=>{await Store.savePortfolio('pB',{name:'B',importedAt:'2026-11-01T10:00:00Z',count:1},[{i:0,ad:'BOŞ KİŞİ',kimlik:'33333333330',sirket:false,m:'1',m2:'',gib:'',anapara:5,toplam:10,not:'',kef:[],x:{}}]);await openPortfolio('pB');select(0);S.tab='tsg';renderCard()});await p.waitForTimeout(1500);
+  const e0=await p.evaluate(()=>{const e=document.querySelector('#tsgBox .tsg-pdfbar');return e&&{t:e.textContent,all:!!e.querySelector('[data-tsgpdf="all"]')}});ok(e0&&e0.all&&/bu föyde gazete PDF'i yok/.test(e0.t),'Gazetesi olmayan föyde de "Tüm föylerde…" düğmesi görünüyor',e0);
+  await p.evaluate(async()=>{await openPortfolio('pA');select(1);S.tab='tsg';renderCard()});await p.waitForTimeout(1500);
+  const e2=await p.evaluate(()=>{const e=document.querySelector('#tsgBox .tsg-pdfbar');return e&&{t:e.textContent,all:!!e.querySelector('[data-tsgpdf="all"]')}});ok(e2&&e2.all,'Başka föyde de "Tüm föylerde…" düğmesi görünüyor',e2);
+  await p.click('#tsgBox [data-tsgpdf="all"]');await p.waitForTimeout(900);const dlg3=await p.evaluate(()=>{const m=document.querySelector('.modal-bg .modal');return m&&m.textContent});ok(dlg3&&/dort\.pdf/.test(dlg3),'Oradan açılan liste diğer föylerin PDF\'lerini gösteriyor',dlg3&&dlg3.slice(0,300));await p.click('.modal-bg [data-m="no"]');
   console.log('\nSayfa hataları:',errs.length?errs:'yok');ok(!errs.length,'Sayfa hatası yok',errs);
   console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});
