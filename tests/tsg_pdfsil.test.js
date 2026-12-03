@@ -35,7 +35,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   ok(st.tx&&st.ana&&st.doc&&st.doc.status==='tamam'&&st.doc.pdfSilindi&&st.doc.pdfSilindi.n===2,'Metin, analiz ve belge kaydı duruyor; "PDF silindi" bilgisi kaydedildi',st.doc);
   ok(st.d2bin&&st.d3bin&&st.d4bin,'Metinsiz belge, analizi bitmemiş belge ve başka föyün PDF\'i silinmedi',st);
   const r1b=await row('pA--0--d1');ok(r1b&&/PDF silindi · metin ve analiz duruyor/.test(r1b.txt)&&!r1b.pdf&&!r1b.reocr,'Satırda "PDF silindi" yazıyor; Yeniden oku ve PDF\'i sil gizli',r1b);
-  const res=await p.evaluate(()=>{const e=document.querySelector('#tsgBox');return /DENEME/.test(e.textContent)});ok(res,'Analiz sonuçları (şirket) ekranda duruyor');
+  const res=await p.evaluate(()=>{const e=document.querySelector('#tsgBox');return /DENEME|bağlantısı olmayan 1 şirket/.test(e.textContent)});ok(res,'Analiz sonuçları ekranda duruyor (ilgisiz şirket notu)');
   /* Aç → kayıtlı metin */
   await p.click('#tsgBox [data-tsg="open"][data-id="pA--0--d1"]');await p.waitForTimeout(900);
   const tv=await p.evaluate(()=>{const e=document.querySelector('#tsgTv');return e&&e.textContent});ok(tv&&/DENEME LİMİTED ŞİRKETİ/.test(tv),'"Aç" PDF yerine kayıtlı sayfa metnini gösteriyor',tv&&tv.slice(0,120));

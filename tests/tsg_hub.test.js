@@ -35,7 +35,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   const cards=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#tsHub [data-tshdoc]')].map(c=>[c.dataset.tshdoc,c.textContent])));
   ok(/Sicil no ile kesin/.test(cards['pA--havuz--h1']||'')&&/kaydedildi/.test(cards['pA--havuz--h1']),'Sicil no ile kesin eşleşen gazete föye kaydedildi ve kartta yazıyor',cards['pA--havuz--h1']);
   ok(/Olası: KEFİL ANONİM/.test(cards['pA--havuz--h2']||''),'Yalnız ad benzerliği → olası, size soruluyor',cards['pA--havuz--h2']);
-  ok(/eşleşmedi/.test(cards['pA--havuz--h3']||''),'Eşleşmeyen gazete için föy seçimi isteniyor',cards['pA--havuz--h3']);
+  ok(/bağlantılı değil/.test(cards['pA--havuz--h3']||''),'Eşleşmeyen gazete için föy seçimi isteniyor',cards['pA--havuz--h3']);
   const r0=await p.evaluate(()=>{const R=S.research.get(0);const c=R.companies[0];return {adres:c.adres,kurulus:c.kurulus,durum:c.durum,ts:c.src.tsg,ref:c.tsgRef}});
   ok(r0.adres==='ESKİ ADRES','Dolu alan (adres) ezilmedi',r0);
   ok(r0.kurulus&&r0.ts&&r0.ts.s==='var'&&(r0.ref||[]).length,'Boş alanlar dolduruldu, gazete durumu “Var”',r0);
