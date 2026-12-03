@@ -36,6 +36,12 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   ok(/Sicil no ile kesin/.test(cards['pA--havuz--h1']||'')&&/kaydedildi/.test(cards['pA--havuz--h1']),'Sicil no ile kesin eşleşen gazete föye kaydedildi ve kartta yazıyor',cards['pA--havuz--h1']);
   ok(/Olası: KEFİL ANONİM/.test(cards['pA--havuz--h2']||''),'Yalnız ad benzerliği → olası, size soruluyor',cards['pA--havuz--h2']);
   ok(/bağlantılı değil/.test(cards['pA--havuz--h3']||''),'Eşleşmeyen gazete için föy seçimi isteniyor',cards['pA--havuz--h3']);
+  const pre=await p.evaluate(()=>{const c=S.research.get(0).companies[0];return {kurulus:c.kurulus,ts:(c.src.tsg||{}).s}});
+  ok(!pre.kurulus&&pre.ts!=='var','Eşleşince föy bilgileri kendiliğinden yazılmıyor (seçim sizde)',pre);
+  const akv=await p.evaluate(()=>{const w=document.querySelector('#tsHub [data-tshak="pA--havuz--h1|all"]');return w&&{open:w.open,n:w.querySelectorAll('.tsg-ck[data-key]').length,btn:!!w.querySelector('[data-tsh="ak"]')}});
+  ok(akv&&akv.n>0&&akv.btn,'Aşamalar kartında “Föye aktarılacak bilgiler” seçimi var',akv);
+  await p.evaluate(()=>document.querySelector('#tsHub [data-tshak="pA--havuz--h1|all"]').scrollIntoView({block:'center'}));await p.screenshot({path:path.join(__dirname,'_hub2a.png')});
+  await p.click('#tsHub [data-tshak="pA--havuz--h1|all"] [data-tsh="ak"]');await p.waitForTimeout(1200);
   const r0=await p.evaluate(()=>{const R=S.research.get(0);const c=R.companies[0];return {adres:c.adres,kurulus:c.kurulus,durum:c.durum,ts:c.src.tsg,ref:c.tsgRef}});
   ok(r0.adres==='ESKİ ADRES','Dolu alan (adres) ezilmedi',r0);
   ok(r0.kurulus&&r0.ts&&r0.ts.s==='var'&&(r0.ref||[]).length,'Boş alanlar dolduruldu, gazete durumu “Var”',r0);
