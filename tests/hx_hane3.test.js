@@ -27,7 +27,7 @@ const T=[H,row('10000000146','KENDİSİ','10000000146','ALİ','YILMAZ','1980-01-
   ok(r.some(x=>/^VELİ KAYA\|Kefil\|\|07\.07\.1979/.test(x))&&r.some(x=>/^ALİ YILMAZ\|Borçlu\|\|01\.01\.1980/.test(x)),'Kefilin ve borçlunun boş doğum tarihi dolduruldu, rolleri değişmedi',r);
   ok(!r.some(x=>/YABANCI|DIŞ KİŞİ/.test(x)),'TCKN’si föyde olmayan hane eklenmedi (borçluya yazılmadı)',r);
   const lbl=await p.evaluate(()=>[...document.querySelectorAll('#cardPane .pt-card')].map(c=>c.querySelector('.pt-rt').innerText.replace(/\s+/g,' ')+' :: '+c.querySelector('.ent-title').innerText));
-  console.log('   ',JSON.stringify(lbl));ok(lbl.some(x=>/hane · eş · velİ kaya \(kefil\) hanesi :: AYŞE KAYA/i.test(x))&&lbl.some(x=>/hane · eş :: ZEYNEP YILMAZ$/i.test(x)),'Kartta “… (kefil) hanesi” etiketi; borçlu hanesinde etiket yok',lbl);
+  console.log('   ',JSON.stringify(lbl));ok(lbl.some(x=>/hane · eş · velİ kaya \(kefil\) hanesi :: AYŞE KAYA/i.test(x))&&lbl.some(x=>/HANE · Eş · ALİ YILMAZ \(borçlu\) hanesi :: ZEYNEP YILMAZ$/.test(x)),'Kartta “… (kefil) hanesi” ve “… (borçlu) hanesi” etiketi',lbl);
   await p.screenshot({path:path.join(__dirname,'hx_hane3.png'),fullPage:false});
   console.log('\n2) İçe Aktarma: kefilin hanesi');
   await p.evaluate(()=>{const d=S.debtors.find(x=>x.m2==='2025/4444');const R=getR(d.i);R.persons.push(newPerson({rol:'Kefil',ad:'KEMAL ÖZ',kimlik:'50000000011'}));delete R._fresh;touch(R)});await p.waitForTimeout(400);

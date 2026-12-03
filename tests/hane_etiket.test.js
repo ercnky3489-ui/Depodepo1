@@ -1,0 +1,20 @@
+/* Hane bireyleri: rol etiketinde kimin hanesi olduğu (borçlu ya da kefil) her hane bireyinde görünür (kurgusal). node hane_etiket.test.js <app.html> */
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
+const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{fail++;console.log('  ✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,600):''))}};
+(async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
+  const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
+  const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.route(/cdn\.jsdelivr\.net|fonts\.|cdnjs/,r=>r.abort());await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>localStorage.setItem('ia-arastiran','Kurgu'));
+  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
+  await p.evaluate(async()=>{await Store.savePortfolio('pH',{name:'H',count:1},[{i:0,ad:'TAHA KURGU',kimlik:'10000000146',sirket:false,m:'',kef:[],x:{},toplam:1}]);
+    const B=newPerson({ad:'TAHA KURGU',kimlik:'10000000146',rol:'Borçlu'}),K=newPerson({ad:'ALİ KURGU',kimlik:'10000000210',rol:'Kefil'});
+    const h1=newPerson({ad:'AYŞE KURGU',rol:'Hane',yakinlik:'Kardeş',haneOf:K.id}),h2=newPerson({ad:'ASEL KURGU',rol:'Hane',yakinlik:'Çocuk',haneOf:B.id}),h3=newPerson({ad:'EVİN KURGU',rol:'Hane',yakinlik:'Çocuk'});
+    await db.doc('research/pH--0').set({pid:'pH',idx:0,durum:'devam',log:[],companies:[],persons:[B,K,h1,h2,h3]});S.portfolios=[{id:'pH',name:'H',count:1}];await openPortfolio('pH')});
+  await p.waitForTimeout(2500);await p.evaluate(()=>{showScreen('dosyalar');select(0);S.tab='kisi';renderCard(true)});await p.waitForTimeout(500);
+  const r=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('article.ent.person')].map(a=>[a.querySelector('.ent-title').textContent.trim(),(a.querySelector('.pt-rt')||{}).textContent||''])));
+  ok(/ALİ KURGU \(kefil\) hanesi/.test(r['AYŞE KURGU']||''),'Kefilin hanesindeki kişi: “ALİ KURGU (kefil) hanesi” (önceki gibi)',r);
+  ok(/TAHA KURGU \(borçlu\) hanesi/.test(r['ASEL KURGU']||''),'Borçlunun hanesindeki kişi: “TAHA KURGU (borçlu) hanesi”',r);
+  ok(/TAHA KURGU \(borçlu\) hanesi/.test(r['EVİN KURGU']||''),'Kimin hanesi olduğu kayıtlı olmayan (eski) kişi: föyün borçlusu gösterildi',r);
+  ok(!/hanesi/.test(r['TAHA KURGU']||'')&&!/hanesi/.test(r['ALİ KURGU']||''),'Borçlu ve kefilde etiket yok',r);
+  await p.evaluate(()=>{const s=document.querySelector('article.ent.person:nth-of-type(4)');if(s)s.scrollIntoView()});await p.screenshot({path:path.join(__dirname,'_hane.png')});
+  ok(!errs.length,'Sayfa hatası yok',errs);console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});
