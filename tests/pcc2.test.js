@@ -57,7 +57,7 @@ const T1='11111111110',T2='22222222220',T3='33333333330',TK='44444444440',T9='99
   const cu=await p.evaluate(()=>[...document.querySelectorAll('.modal .mts-cc h4')].map(x=>x.textContent));ok(['Portföy A','Portföy B','Portföy C'].every(x=>cu.includes(x)),'AHMET’in A, B, C kayıtları tek müşteri ekranında',cu);
   await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
   await p.click(`.mts-tw tr[data-mts-row="${ia}"] [data-mts-a="rel"]`);await p.waitForTimeout(600);
-  const rl=await p.evaluate(()=>MN.nodes.map(n=>n.t+':'+n.label));ok(rl.some(x=>/^kef:MEHMET YILMAZ/.test(x))&&rl.some(x=>/^file:2024\/12345/.test(x)),'“İlişki” → haritada ortak kefil ve ortak icra dosyası bağları',rl);
+  const rl=await p.evaluate(()=>{const m=document.querySelector('.modal .mts-rel');return m?m.innerText:''});ok(/Ortak kefil[\s\S]*MEHMET YILMAZ/.test(rl)&&/Ortak icra dosyası/.test(rl),'“İlişki” → ortak kefil ve ortak icra dosyası bağları listede (harita kaldırıldı)',rl.slice(0,300));await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
   console.log('\nTEST 6) Tablodan portföye / dosyaya doğrudan gitme');
   await p.click(`.mts-tw tr[data-mts-row="${ia}"] [data-mts-a="file"]`);await p.waitForTimeout(1500);
   const g=await p.evaluate(()=>({scr:S.screen,pid:S.pid,ad:(S.debtors[S.sel]||{}).ad}));ok(g.scr==='dosyalar'&&g.ad==='AHMET YILMAZ'&&['pA','pB','pC'].includes(g.pid),'“Dosya” → ilgili portföyde AHMET YILMAZ föyü açıldı',g);

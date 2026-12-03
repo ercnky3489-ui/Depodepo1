@@ -26,7 +26,8 @@ const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(
   r=await p.evaluate(()=>{const el=document.getElementById('hxScreen');const k=el.querySelector('.hx-kpis');const a=el.querySelector('.apn');const two=el.querySelector('.hx-two');
     const rows=[...el.querySelectorAll('.apn-r')].map(x=>[...x.children].map(c=>c.textContent.trim()).slice(0,4).join('|'));
     return {afterKpis:!!(k&&a&&k.nextElementSibling===a),beforeTwo:!!(two&&a&&(a.compareDocumentPosition(two)&Node.DOCUMENT_POSITION_FOLLOWING)),rows,k:[...el.querySelectorAll('.apn-kc')].map(x=>x.innerText.replace(/\s+/g,' ')),dv:(el.querySelector('.apn-dv')||{}).innerText}});
-  ok(r.afterKpis&&r.beforeTwo&&r.rows.length===5,'Pano Özet’te: sayı kutularının hemen altında, “Hacze giden yol”un üstünde',r);
+  ok(r.afterKpis&&r.rows.length===5,'Pano Özet’te: sayı kutularının hemen altında',r);
+  ok(await p.evaluate(()=>{const t=document.getElementById('hxScreen').innerText;return !/Hacze giden yol|Araştırma kapsamı|Uygunluk motoru|Modülü kaldır/.test(t)}),'Özet’te Hacze giden yol, Araştırma kapsamı, Uygunluk motoru ve Modül kartları yok');
   ok(r.rows.some(x=>/^GİB\|3\|2\|1 eksik/.test(x))&&r.rows.some(x=>/^Kişi levhası\|2\|1\|1 eksik/.test(x)),'Eksik haritası sayıları doğru (GİB 2/3, kişi levhası 1/2)',r.rows);
   ok(r.k.some(x=>/^2 GİB/.test(x))&&r.k.some(x=>/^1 Levha/.test(x))&&r.k.some(x=>/^2 dosyada işlem/.test(x)),'Bugünkü ilerleme: 2 GİB, 1 levha, 2 dosya (otomatik kayıt sayılmadı)',r.k);
   ok(/Sorguları tamamlanan dosyalar · 1/.test(r.dv||''),'Sorguları tamamlanan dosya: 1',r.dv);

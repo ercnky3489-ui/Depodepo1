@@ -54,7 +54,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   /* 3) şirketler → tıkla → föy, gazete sekmesi */
   await p.click('#tsHub [data-tsh="tab"][data-v="sirket"]');await p.waitForTimeout(600);
   const st=await p.evaluate(()=>{const r=[...document.querySelectorAll('#tsHub .tsh-t tbody tr')].find(x=>x.textContent.includes('DENEME'));return r&&r.textContent});ok(/Gazete var/.test(st||''),'Listede durum “Gazete var” oldu',st);
-  await p.click('#tsHub .tsh-t tbody tr:has-text("DENEME") td:first-child');await p.waitForTimeout(2500);
+  await p.click('#tsHub .tsh-t tbody tr:has-text("DENEME") td:first-child .tsh-cgo');await p.waitForTimeout(2500);
   const fy=await p.evaluate(()=>({sel:S.sel,tab:S.tab,box:!!document.getElementById('tsgBox'),hub:(document.getElementById('tsgBox')||{textContent:''}).textContent.includes("Aşamalar'dan kaydedildi"),tl:!!document.querySelector('#tsgBox .tsg-evl')}));
   ok(fy.sel===0&&fy.tab==='tsg'&&fy.box,'Satıra tıklayınca föy Ticaret Sicil Gazetesi sekmesinde açıldı',fy);
   ok(fy.hub,'Föyde belge “Aşamalar’dan kaydedildi” olarak görünüyor',fy);ok(fy.tl,'Föyde şirket kartında renkli zaman çizelgesi var',fy);

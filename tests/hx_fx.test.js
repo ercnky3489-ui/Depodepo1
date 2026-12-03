@@ -32,12 +32,8 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   console.log('\n5) Grafik oluşumu');
   await p.evaluate(()=>{FX.seen.clear()});const ch=await p.evaluate(()=>{const s=ixBars(['a','b','c'],[1,2,3]);const s2=ixBars(['a','b','c'],[1,2,3]);return [/class="ch fx-in"/.test(s),/class="ch fx-in"/.test(s2)]});
   ok(ch[0]&&!ch[1],'Grafik ilk çizimde oluşuyor, aynı ekranda yeniden çizimde tekrarlamıyor',ch);
-  console.log('\n6) İlişki ağı');
-  await p.evaluate(()=>{HX7._g=null;HX7.mersis.tab='ag';hxShow('mersis')});await p.waitForTimeout(500);
-  await p.evaluate(()=>{const d=document.querySelector('#hxScreen details.hx7-cl');if(d)d.open=true});await p.waitForTimeout(700);
-  const nt=await p.evaluate(()=>{const c=document.querySelector('#hxScreen canvas.fx-net');if(!c)return null;const x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<x.length;i+=4)if(x[i])n++;return {w:c.width,px:n,g:JSON.parse(c.dataset.g)}});
-  ok(nt&&nt.px>200&&nt.g.N.length>=3&&nt.g.E.length>=2,'Bağlantı grubunda ağ çizildi (borçlular, şirket, bağlar)',nt&&{px:nt.px,N:nt.g.N.length,E:nt.g.E.length});
-  await p.screenshot({path:path.join(__dirname,'hx_fx_net.png'),clip:await p.evaluate(()=>{const r=document.querySelector('#hxScreen canvas.fx-net').getBoundingClientRect();return {x:r.left-10,y:r.top-50,width:Math.min(r.width+20,900),height:r.height+60}})});
+  console.log('\n6) MERSİS ilişki ağı (Haciz Operasyon Planı altındaydı) kaldırıldı');
+  const mv=await p.evaluate(()=>{hxShow('mersis');return HX.view});ok(mv==='genel','MERSİS alt sekmesi açılmıyor, Genel bakış açılıyor',mv);
   console.log('\n7) Sayfa geçişi');
   const tr=await p.evaluate(()=>{const el=document.querySelector('#layout');scrAnim(el);const a=el.getAnimations().pop();return a&&a.effect.getKeyframes()[0].transform});ok(/translateX\(28px\)/.test(tr||''),'Klasik temada yumuşak kayma',tr);
   console.log('\n8) Bildirim');

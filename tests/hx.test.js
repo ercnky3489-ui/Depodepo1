@@ -71,23 +71,9 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   const aud=await p.evaluate(()=>HX.data.hx_audit.slice(-1)[0]);ok(aud&&/Elle adres \(İşyeri\)/.test(aud.note)&&aud.by==='Test Kullanıcı'&&aud.ts,'İşlem geçmişine kullanıcı ve zamanla yazıldı',aud);
   await p.screenshot({path:path.join(__dirname,'hx_detail_c.png'),fullPage:false});
 
-  console.log('\n5) Haciz Operasyon Planı: kolonlar, sıralama, mükerrer plan engeli');
-  await p.evaluate(()=>{HX9.f='hazir';hxShow('ops')});await p.waitForTimeout(300);
-  const head=await p.evaluate(()=>[...document.querySelectorAll('.hx9-t th')].map(th=>th.textContent.trim()));ok(['Kurum','Kesinleşme','Haciz adresi · kaynak'].every(h=>head.includes(h))&&head.some(h=>/Toplam alacak/.test(h)),'Kurum, toplam alacak, kesinleşme, adres+kaynak kolonları',head);
-  const ord=()=>p.evaluate(()=>[...document.querySelectorAll('.hx9-t tr[data-id] .hxt-nm')].map(x=>x.textContent));
-  const o1=await ord();await p.click('[data-h9="sort"]');await p.waitForTimeout(150);const o2=await ord();ok(o1[0]==='ALİ YILMAZ'&&o2[0]==='EMRE ŞAHİN','Toplam alacağa göre azalan / artan sıralama',{o1,o2});
-  const adrCell=await p.evaluate(()=>{const tr=[...document.querySelectorAll('.hx9-t tr[data-id]')].find(r=>r.textContent.includes('ALİ YILMAZ'));return tr.querySelector('.hx9-adrc').innerText});ok(/·/.test(adrCell),'Adres hücresinde kaynak etiketi var',adrCell);
-  await p.screenshot({path:path.join(__dirname,'hx_ops.png')});
-  const aliId=await p.evaluate(()=>HX.data.hx_debtors.find(x=>x.ad==='ALİ YILMAZ').id);
-  await p.evaluate(id=>{HX9.sel=new Set([id]);hx9PlanModal()},aliId);await p.waitForTimeout(200);await p.click('.modal [data-m="ok"]');await p.waitForTimeout(800);
-  const n1=await p.evaluate(()=>HX.data.hx_ops.filter(o=>!o.ref).length);
-  await p.evaluate(id=>{HX9.sel=new Set([id]);hx9PlanModal()},aliId);await p.waitForTimeout(300);const modalOpen=await p.evaluate(()=>!!document.querySelector('.modal-bg'));
-  const n2=await p.evaluate(()=>HX.data.hx_ops.filter(o=>!o.ref).length);ok(n1===1&&n2===1&&!modalOpen,'Açık planı olan borçlu tekrar plana eklenmedi (mükerrer engeli)',{n1,n2,modalOpen});
-  const eid=await p.evaluate(()=>HX.data.hx_debtors.find(x=>x.ad==='EMRE ŞAHİN').id);
-  await p.evaluate(ids=>{HX9.sel=new Set(ids);hx9PlanModal()},[aliId,eid]);await p.waitForTimeout(200);const warn=await p.evaluate(()=>(document.querySelector('.modal .hx-warn')||{}).textContent||'');
-  ok(/1 borçlunun zaten açık planı var/.test(warn),'Toplu planda mükerrer olan önizlemede belirtilip listeden çıkarıldı',warn);
-  const mz=await p.evaluate(()=>{const m=document.querySelector('.modal-bg');const box=document.querySelector('.modal').getBoundingClientRect();const top=document.elementFromPoint(box.left+16,box.top+16);return {z:getComputedStyle(m).zIndex,inModal:!!(top&&top.closest('.modal'))}});ok(mz.inModal,'Pencere sol menünün altında kalmıyor',mz);
-  await p.click('.modal [data-m="ok"]');await p.waitForTimeout(800);const n3=await p.evaluate(()=>HX.data.hx_ops.filter(o=>!o.ref).length);ok(n3===2,'Toplu planda yalnızca yeni borçlu eklendi',n3);
+  console.log('\n5) Haciz Operasyon Planı kaldırıldı (kayıtlar durur)');
+  const opsGone=await p.evaluate(()=>{const n=HX.data.hx_ops.length;hxShow('ops');const v=HX.view;const b=document.querySelector('#bottomNav .bn[data-hx="ops"]');return {v,n2:HX.data.hx_ops.length,n,hid:!b||getComputedStyle(b).display==='none'}});
+  ok(opsGone.v==='genel'&&opsGone.hid&&opsGone.n===opsGone.n2,'Operasyon Planı açılmıyor, sekmesi gizli; plan kayıtları silinmedi',opsGone);
 
   console.log('\n6) Aynı Excel’leri yeniden yükleme: kopya yok, manuel veriler korunur');
   const before=await p.evaluate(()=>({deb:HX.data.hx_debtors.length,res:HX.data.hx_research.length,man:HX.data.hx_debtors.find(x=>x.ad==='ALİ YILMAZ').man,ops:HX.data.hx_ops.length,aud:HX.data.hx_audit.length}));
@@ -103,7 +89,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
     const bg=el=>{while(el){const c=getComputedStyle(el).backgroundColor;if(c&&!/rgba\(0, 0, 0, 0\)/.test(c)&&!/,\s*0\)$/.test(c))return c;el=el.parentElement}return 'rgb(9,15,13)'};
     const L=[...document.querySelectorAll('#hxScreen .hx9-t td, #hxScreen .hx9-t th, #hxScreen .hx9-t small, #hxScreen .hx-muted, #hxScreen .hx9-tile span')].filter(el=>el.textContent.trim()).map(el=>{const a=lum(getComputedStyle(el).color),b=lum(bg(el));return {r:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),fs:parseFloat(getComputedStyle(el).fontSize),t:(el.tagName+'.'+el.className+' '+el.textContent.trim().slice(0,20))}});
     return {min:Math.min(...L.map(x=>x.r)),minFs:Math.min(...L.map(x=>x.fs)),worst:L.sort((a,b)=>a.r-b.r)[0],small:[...new Set(L.filter(x=>x.fs<12).map(x=>x.t+':'+x.fs))]}});
-  ok(cr.min>=4.5,'Plan ekranında metin kontrastı ≥ 4.5:1',cr);ok(cr.minFs>=12,'Plan ekranında en küçük yazı 12px',cr);
+  
   for(const w of [900,400]){await p.setViewportSize({width:w,height:850});await p.waitForTimeout(250);const sw=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);ok(sw[0]<=sw[1],w+'px genişlikte sayfa yatay taşmıyor',sw);await p.screenshot({path:path.join(__dirname,'hx_ops_'+w+'.png')})}
   console.log('\nSayfa hataları:',errs.length?errs:'yok');if(errs.length)fail++;
   console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});

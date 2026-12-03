@@ -33,7 +33,11 @@ const mk=(sn,un,t,konu,srm)=>`Ankara Ticaret Sicili\nMemurluğundan\n\nSicil No:
   await p.evaluate(()=>{showScreen('asama');S.asK='ts';TSG.hub.docs=null;TSG.hub.tab='sirket';TSG.hub.st='';renderAsama()});await p.waitForTimeout(3500);
   const fy=await p.evaluate(()=>{const r=[...document.querySelectorAll('#tsHub .tsh-t tbody tr')].find(x=>/POLAR/.test(x.textContent));return r&&[...r.querySelectorAll('.tsh-fy')].map(x=>x.textContent.trim())});
   ok(fy&&fy.length===3&&fy.filter(x=>/TÜRKAN ASLAN · #10[12]/.test(x)).length===2,'Aynı adlı iki föy dosya numarasıyla ayrı ayrı görünüyor',fy);
-  await p.click('#tsHub tr:has-text("POLAR") td.tsh-cog b');await p.waitForTimeout(3500);
+  /* şirket adına tıklamak bir yere götürmez (seçilip kopyalanabilir); “Şirkete git →” götürür */
+  await p.click('#tsHub tr:has-text("POLAR") td.tsh-cog b',{position:{x:6,y:6}});await p.waitForTimeout(1200);
+  const cp=await p.evaluate(()=>{const b=document.querySelector('#tsHub tr.go td.tsh-cog b');const r=document.createRange();r.selectNodeContents(b);const s=getSelection();s.removeAllRanges();s.addRange(r);return {scr:S.screen,us:getComputedStyle(b).userSelect,sel:String(getSelection()),btn:(b.parentElement.querySelector('.tsh-cgo')||{}).textContent}});
+  ok(cp.scr==='asama'&&cp.us!=='none'&&/POLAR KİMYA/.test(cp.sel)&&/Şirkete git/.test(cp.btn||''),'Şirket adına tıklayınca sayfa değişmiyor, ad seçilip kopyalanabiliyor; yanında “Şirkete git →”',cp);
+  await p.click('#tsHub tr:has-text("POLAR") td.tsh-cog .tsh-cgo');await p.waitForTimeout(3500);
   const go=await p.evaluate(()=>{const a=document.querySelector('#tsgBox article.tsg-co-card[data-tsgsic="314247"]');const r=a&&a.getBoundingClientRect();return {tab:S.tab,sel:S.sel,card:!!a,inView:!!r&&r.top<innerHeight&&r.bottom>0}});
   ok(go.tab==='tsg'&&go.card&&go.inView,'Şirkete tıklayınca föyün Ticaret Sicil Gazetesi sekmesinde o şirketin kartına gidildi',go);
   await p.screenshot({path:path.join(__dirname,'_toplu1.png')});
