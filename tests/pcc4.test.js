@@ -39,7 +39,7 @@ const T1='11111111110',T2='22222222220',T3='33333333330',TK='44444444440',T9='99
   await p.reload();await p.waitForTimeout(3500);await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
   await p.waitForFunction(()=>S.screen==='mts'&&PCC.res&&PCC.res.pfs.length===3&&!PCC.running,null,{timeout:15000});await p.waitForTimeout(500);
   console.log('\n1) Sekmeler ve 10 rapor');
-  ok(await p.evaluate(()=>[...document.querySelectorAll('.mts-tabs button')].map(x=>x.textContent).join('|'))==='◆ Komuta|▦ Raporlar|⇄ Karşılaştırma','Komuta · Raporlar · Karşılaştırma sekmeleri');
+  const tabs=await p.evaluate(()=>[...document.querySelectorAll('.mts-tabs button')].map(x=>x.textContent).join('|'));ok(tabs==='◆ Komuta|▦ Raporlar|⇄ Karşılaştırma|🤖 Ajan Merkezi','Komuta · Raporlar · Karşılaştırma · Ajan Merkezi sekmeleri',tabs);
   await p.click('[data-mts-tab="rep"]');await p.waitForTimeout(400);
   const t=await p.evaluate(()=>[...document.querySelectorAll('.mr-r h3')].map(x=>x.innerText.replace(/\s+/g,' ')));console.log('    ',t.join(' | '));
   ok(t.length===10&&['müşteri dağılımı','icra dosyası dağılımı','Ortak müşteri','Ortak icra dosyası','Mükerrer kayıt','Ortak kefil','Ortak telefon','Şirket bağlantı','Araştırma sonuçları','kesişim'].every((k,i)=>t[i].includes(k)),'10 rapor sırasıyla var',t);

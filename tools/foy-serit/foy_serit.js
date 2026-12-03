@@ -6,7 +6,7 @@ const FS_GL={faal:'Faal',pot:'Potansiyel',terk:'Terk',yok:'Yok',var:'Var'};
 const fsF=x=>(typeof meFold==='function'?meFold(x):String(x||'').toLocaleUpperCase('tr')).replace(/\s+/g,' ').trim();
 function fsSt(e,k){const s=((e.src||{})[k]||{});return s.s==='var'?'var':s.s==='yok'?'yok':''}
 function fsGib(e){const g=typeof gibInfo==='function'?gibInfo(e):null;const c=g&&g.durum?gibDurumClass(g.durum):'';return c||fsSt(e,'gib')}
-function fsLevha(e){if((e.levhalar||[]).length)return 'var';const o=(e.src||{}).levha||{};if(o.s==='yok'&&o._re)return 're';return o.s==='var'?'var':o.s==='yok'?'yok':''}
+function fsLevha(e){if(((e.src||{}).levha||{}).s==='terk')return 'terk';if((e.levhalar||[]).length)return 'var';const o=(e.src||{}).levha||{};if(o.s==='yok'&&o._re)return 're';return o.s==='var'?'var':o.s==='yok'?'yok':o.s==='terk'?'terk':''}
 function fsCos(R,e){let L=[];try{L=typeof mmeCos==='function'?mmeCos(R,e):[]}catch(x){}(R.companies||[]).forEach(c=>{if(c.kaynakKisi===e.id&&!L.includes(c))L.push(c)});return L}
 function fsPerson(R,e){const out=[];const has=!!String(e.kimlik||'').replace(/\D/g,'');
   const g=fsGib(e);out.push(g?{k:'gib',ok:true,t:'GİB · '+FS_GL[g]}:{k:'gib',ok:false,t:'GİB bakılmadı',need:has});
@@ -15,6 +15,7 @@ function fsPerson(R,e){const out=[];const has=!!String(e.kimlik||'').replace(/\D
   const lv=fsLevha(e);
   if(lv==='var')out.push({k:'levha',ok:true,t:'Levha · Var'});
   else if(lv==='re')out.push({k:'levha',ok:false,need:true,t:'Levha yeniden sorgulanmalı',w:((e.src||{}).levha||{})._re});
+  else if(lv==='terk')out.push({k:'levha',ok:true,t:'Levha · Terk'});
   else if(lv==='yok')out.push({k:'levha',ok:true,t:'Levha · Yok'+(/otomatik/i.test(String(((e.src||{}).levha||{}).n||''))?' (otomatik)':'')});
   else if(why.length)out.push({k:'levha',ok:false,need:true,t:'Levha gerekli',w:why.join(', ')});
   else out.push({k:'levha',ok:null,t:'Levha · gerekmiyor'});
@@ -25,7 +26,7 @@ function fsPerson(R,e){const out=[];const has=!!String(e.kimlik||'').replace(/\D
   (e.sgkYet||[]).forEach(y=>{const n=fsF(y.unvan);if(!n||seen.has(n))return;seen.add(n);const c=(R.companies||[]).find(x=>fsF(x.unvan)===n);items.push({ad:y.unvan,c:c||null,done:!!(c&&fsLevha(c)&&fsLevha(c)!=='re')})});
   if(items.length){const d=items.filter(x=>x.done).length;out.push({k:'colevha',ok:d===items.length,need:d<items.length,t:'Şirket levhası '+d+'/'+items.length,w:items.filter(x=>!x.done).map(x=>x.ad).slice(0,4).join(', '),todo:items.find(x=>!x.done)})}
   return out}
-function fsCompany(R,c){const out=[];const lv=fsLevha(c);out.push(lv==='var'||lv==='yok'?{k:'levha',ok:true,t:'Levha · '+FS_GL[lv]}:{k:'levha',ok:false,need:true,t:lv==='re'?'Levha yeniden sorgulanmalı':'Levha bakılmadı'});
+function fsCompany(R,c){const out=[];const lv=fsLevha(c);out.push(lv==='var'||lv==='yok'||lv==='terk'?{k:'levha',ok:true,t:'Levha · '+FS_GL[lv]}:{k:'levha',ok:false,need:true,t:lv==='re'?'Levha yeniden sorgulanmalı':'Levha bakılmadı'});
   const ms=c.mersis||c.mfAt||fsSt(c,'mersis')==='var'?'var':fsSt(c,'mersis');out.push(ms?{k:'mersis',ok:true,t:'MERSİS · '+FS_GL[ms]}:{k:'mersis',ok:false,t:'MERSİS bakılmadı',need:true});
   const ts=fsSt(c,'tsg');out.push(ts?{k:'tsg',ok:true,t:'Tic. Sicil Gaz. · '+FS_GL[ts]}:{k:'tsg',ok:false,t:'Tic. Sicil Gaz. bakılmadı'});return out}
 function fsHTML(L,id,kind){const n=L.filter(x=>x.ok===false&&x.need).length;

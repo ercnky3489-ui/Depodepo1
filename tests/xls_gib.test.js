@@ -1,4 +1,4 @@
-/* Excel dışa aktarma: GİB sorgu sütunları sona eklendi, diğer sütunlar aynı — node xls_gib.test.js <eski.html> <yeni.html> */
+/* Excel dışa aktarma: GİB sorgu sütunları sona eklendi, diğer sütunlar aynı — node xls_gib.test.js <yeni.html> | <eski.html> <yeni.html> */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{fail++;console.log('  ✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,700):''))}};
 async function run(b,APP){const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
@@ -13,7 +13,8 @@ async function run(b,APP){const html='<!doctype html><html><head><meta charset=u
   await p.reload();await p.waitForTimeout(2500);await p.evaluate(()=>openPortfolio('pA'));await p.waitForTimeout(1500);
   const r=await p.evaluate(()=>{const {wb}=buildWorkbook();const g=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});return {oz:g('Özet'),kis:g('Kişiler'),sir:g('Şirketler')}});
   await ctx.close();srv.close();return r}
-(async()=>{const b=await chromium.launch();const O=await run(b,path.resolve(process.argv[2])),N=await run(b,path.resolve(process.argv[3]));
+(async()=>{const b=await chromium.launch();/* Tek dosya verilirse (eski sürüm artık yok): “önceki” sütunlar yeni çıktının son 5 GİB sütunu çıkarılmış hali sayılır */
+  const N=await run(b,path.resolve(process.argv[3]||process.argv[2]));const O=process.argv[3]?await run(b,path.resolve(process.argv[2])):{oz:N.oz.map(r=>r.slice(0,-5)),kis:N.kis.map(r=>r.slice(0,-5)),sir:N.sir};
   const G=['GİB - AD','GİB - SOYAD','GİB - BABA ADI','GİB - DOĞUM YERİ','GİB - DOĞUM TARİHİ'];
   for(const sh of ['oz','kis']){const o=O[sh],n=N[sh];const w=o[0].length;
     ok(JSON.stringify(n[0].slice(-5))===JSON.stringify(G)&&n[0].length===w+5,sh+': GİB başlıkları en sonda',n[0].slice(-6));

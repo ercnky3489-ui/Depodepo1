@@ -1,4 +1,4 @@
-/* Aşamalar · UYAP madalyonları (Şirket hacizleri, MERSİS, İSKİ, GİB, MERNİS) + durum düğmeleri — node hx_ashisse.test.js <app.html> */
+/* Aşamalar: UYAP madalyonları (Şirket hacizleri, MERSİS, İSKİ, GİB, MERNİS) bilerek gösterilmez; UYAP şirket hacizleri föyde görünmeye devam eder — node hx_ashisse.test.js <app.html> */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
 const APP=path.resolve(process.argv[2]||'../out25.html');const FX=['Dosya Durum Rapor.xlsx','Mernis.xlsx','Mersis.xlsx','Iski.xlsx'].map(f=>path.join(__dirname,'fxhx',f));
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{fail++;console.log('  ✗ '+m+(x!==undefined?' → '+JSON.stringify(x):''))}};
@@ -17,37 +17,24 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   /* ALİ'nin föyü (2024/1111) → Devam */
   await p.click('#bottomNav .bn.hxn[data-hxb="dosyalar"]');await p.waitForFunction(()=>S.pid===HX_BPID&&S.debtors.length>0,null,{timeout:20000});await p.waitForTimeout(500);
   await p.evaluate(()=>{const d=S.debtors.find(x=>x.m2==='2024/1111');const R=getR(d.i);R.durum='devam';delete R._fresh;touch(R)});await p.waitForTimeout(600);
-  console.log('\n1) Menü ve madalyonlar');
+  console.log('\n1) Aşamalar: UYAP madalyonları yok, GİB faal ile başlıyor');
   ok(!(await p.evaluate(()=>!!document.querySelector('#bottomNav [data-hx="hisse"]'))),'Soldaki menüde “Şirket Hisse Hacizleri” yok');
   await p.click('#bottomNav .bn.hxn[data-hxb="asama"]');await p.waitForFunction(()=>S.screen==='asama'&&!!document.querySelector('#asamaScreen .as-meds'),null,{timeout:15000});await p.waitForTimeout(300);
   await p.click('#asamaScreen [data-asd="devam"]');await p.waitForTimeout(300);
-  const m=await p.evaluate(()=>[...document.querySelectorAll('#asamaScreen .as-med')].slice(0,6).map(x=>x.querySelector('.as-ml').textContent+':'+x.querySelector('.as-mc').textContent));
+  const m=await p.evaluate(()=>[...document.querySelectorAll('#asamaScreen .as-med')].map(x=>x.dataset.as+':'+x.querySelector('.as-ml').textContent));
   console.log('   ',JSON.stringify(m));
-  ok(m.join('|')==='UYAP Şirket hacizleri:2|UYAP MERSİS adres:1|UYAP İSKİ adres:2|UYAP GİB:0|UYAP MERNİS adres:1|GİB faal:0','Sıra ve sayılar (Devam): Şirket hacizleri 2, MERSİS 1, İSKİ 2, GİB 0, MERNİS 1, sonra GİB faal',m);
-  console.log('\n2) UYAP Şirket hacizleri + durum düğmeleri');
-  await p.click('#asamaScreen .as-med[data-as="hisse"]');await p.waitForTimeout(300);
-  const a=await p.evaluate(()=>({dur:!!document.querySelector('#asamaScreen .as-dur'),durOn:(document.querySelector('#asamaScreen .as-dch.on')||{}).innerText,h2:document.querySelector('#asamaScreen .as-bar h2').innerText,tabs:[...document.querySelectorAll('#asamaScreen [data-ashs]')].map(x=>x.innerText.replace(/\s+/g,'')),cards:document.querySelectorAll('#asamaScreen [data-ashd]').length}));
-  console.log('   ',JSON.stringify(a));
-  ok(a.dur&&/Devam\s*1/.test(a.durOn),'Durum düğmeleri şirket hacizlerinde, sayılar kaynağa göre (Devam 1 dosya)',a.durOn);ok(/UYAP Şirket hacizleri · 2 kayıt/.test(a.h2),'Başlık: UYAP Şirket hacizleri',a.h2);
-  ok(a.tabs.join('|')==='Tümü2|Aktifortaklık1|Pasifortaklık1|Hacizt­alebigönderilecek1|İşlemyok1'.replace('­','')&&a.cards===2,'Alt sekmeler Devam’a göre sayılıyor',a.tabs);
-  await p.click('#asamaScreen [data-asd=""]');await p.waitForTimeout(300);
-  ok(await p.evaluate(()=>document.querySelectorAll('#asamaScreen [data-ashd]').length===1&&!!document.querySelector('#asamaScreen .as-med.on[data-as="hisse"]')),'Başlanmadı: 1 kayıt (EMRE ŞAHİN), şirket hacizleri seçili kalıyor');
+  ok(!m.some(x=>/^(hisse|umersis|uiski|ugib|umernis):|UYAP/.test(x)),'UYAP madalyonları Aşamalar’da gösterilmiyor',m);
+  ok(/^faal:GİB faal$/.test(m[0]||''),'İlk madalyon GİB faal',m[0]);
+  await p.click('#asamaScreen .as-med[data-as="faal"]');await p.waitForTimeout(300);
+  const g=await p.evaluate(()=>({on:(document.querySelector('#asamaScreen .as-med.on')||{dataset:{}}).dataset.as,h2:(document.querySelector('#asamaScreen .as-bar h2')||{}).innerText}));ok(g.on==='faal'&&/GİB faal/.test(g.h2||''),'GİB faal normal açılıyor',g);
   await p.screenshot({path:path.join(__dirname,'hx_ashisse.png')});
-  console.log('\n3) MERSİS / İSKİ / MERNİS madalyonları');
-  await p.click('#asamaScreen [data-asd="devam"]');await p.waitForTimeout(200);
-  for(const [k,n,rx] of [['umersis',1,/İKİTELLİ OSB/],['uiski',2,/KADIKÖY MODA/],['umernis',1,/BARBAROS MAH/]]){await p.click(`#asamaScreen .as-med[data-as="${k}"]`);await p.waitForTimeout(250);
-    const r=await p.evaluate(()=>({n:document.querySelectorAll('#asamaScreen [data-ashd]').length,t:document.querySelector('#asamaScreen .as-main').innerText,tabs:[...document.querySelectorAll('#asamaScreen [data-ashs]')].map(x=>x.innerText.replace(/\s+/g,' '))}));
-    ok(r.n===n&&rx.test(r.t)&&/UYAP ·/.test(r.t),`${k}: ${n} kayıt, adres ve UYAP etiketi`,{n:r.n,tabs:r.tabs})}
-  await p.click('#asamaScreen .as-med[data-as="uiski"]');await p.waitForTimeout(200);
-  const it=await p.evaluate(()=>[...document.querySelectorAll('#asamaScreen [data-ashs]')].map(x=>x.dataset.ashs));ok(it.includes('Aktif')&&it.includes('Pasif'),'İSKİ alt sekmeleri: Aktif / Pasif',it);
-  await p.click('#asamaScreen [data-ashs="Pasif"]');await p.waitForTimeout(200);ok(await p.evaluate(()=>document.querySelectorAll('#asamaScreen [data-ashd]').length===1),'İSKİ Pasif: 1');
-  await p.screenshot({path:path.join(__dirname,'hx_asiski.png')});
-  console.log('\n4) Karta tıklayınca föy; diğer madalyonlar bozulmadı');
-  await p.click('#asamaScreen [data-ashd="d1001"]');await p.waitForTimeout(1500);
-  const f=await p.evaluate(()=>({scr:S.screen,m2:(S.debtors[S.sel]||{}).m2}));ok(f.scr==='dosyalar'&&f.m2==='2024/1111','2024/1111 föyü açıldı',f);
-  await p.click('#bottomNav .bn.hxn[data-hxb="asama"]');await p.waitForTimeout(800);await p.click('#asamaScreen .as-med[data-as="faal"]');await p.waitForTimeout(300);
-  const g=await p.evaluate(()=>({on:document.querySelector('#asamaScreen .as-med.on').dataset.as,h2:document.querySelector('#asamaScreen .as-bar h2').innerText}));ok(g.on==='faal'&&/GİB faal/.test(g.h2),'GİB faal normal açılıyor',g);
-  await p.setViewportSize({width:430,height:1400});await p.click('#asamaScreen .as-med[data-as="umersis"]');await p.waitForTimeout(400);
+  console.log('\n2) UYAP şirket hacizleri föyde görünmeye devam ediyor');
+  await p.click('#bottomNav .bn.hxn[data-hxb="dosyalar"]');await p.waitForTimeout(800);
+  await p.evaluate(()=>{const d=S.debtors.find(x=>x.m2==='2024/1111');select(d.i)});await p.waitForTimeout(800);
+  await p.evaluate(()=>{S.tab='tdetay';renderCard()});await p.waitForTimeout(500);
+  const t=await p.evaluate(()=>document.getElementById('cardPane').innerText);
+  ok(/UYAP Şirket hacizleri/.test(t)&&/ÖRNEK DIŞ TİCARET/.test(t),'Föyde “UYAP Şirket hacizleri” ve şirket kaydı var',t.slice(0,300));
+  await p.setViewportSize({width:430,height:1400});await p.click('#bottomNav .bn.hxn[data-hxb="asama"]').catch(()=>p.evaluate(()=>showScreen('asama')));await p.waitForTimeout(500);
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Telefonda yatay taşma yok');
   console.log('\nSayfa hataları:',errs.length?errs:'yok');if(errs.length)fail++;
   console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});

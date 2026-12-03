@@ -25,9 +25,10 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   const pu=await p.evaluate(()=>{const m=document.querySelector('#asamaScreen .as-med.on .as-mc');return m?getComputedStyle(m,'::after').animationName:null});ok(pu==='fxPulse','Seçili kaynak madalyonunda nabız',pu);
   console.log('\n4) Holografik kart');
   await p.evaluate(()=>{HX.data.hx_research.push({id:'t1',debtorId:'d1001',type:'ortaklik',alan:{'Firma Unvanı':'ÖRNEK LTD. ŞTİ.','Mersis No':'0123456789000011','Aktif mi':'Aktif'}},{id:'t2',debtorId:'d1005',type:'ortaklik',alan:{'Firma Unvanı':'ÖRNEK LTD. ŞTİ.','Mersis No':'0123456789000011','Aktif mi':'Pasif'}})});
-  await p.click('#asamaScreen [data-asd=""]');await p.waitForTimeout(200);await p.click('#asamaScreen .as-med[data-as="hisse"]');await p.waitForTimeout(300);
-  const card=await p.$('#asamaScreen [data-ashd]');const bb=await card.boundingBox();await p.mouse.move(bb.x+bb.width*.8,bb.y+bb.height*.3);await p.mouse.move(bb.x+bb.width*.85,bb.y+bb.height*.35);await p.waitForTimeout(250);
-  const ho=await p.evaluate(()=>{const c=document.querySelector('#asamaScreen .fx-holo');return c?getComputedStyle(c).transform:null});ok(ho&&ho!=='none','Fare üstündeyken kart eğiliyor ve parlıyor',ho);
+  /* UYAP madalyonları Aşamalar’dan kaldırıldı; holografik kart föydeki UYAP kartında denenir */
+  await p.click('#bottomNav .bn.hxn[data-hxb="dosyalar"]');await p.waitForTimeout(800);await p.evaluate(()=>{const d=S.debtors.find(x=>x.m2==='2024/1111');select(d.i);S.tab='tdetay';renderCard()});await p.waitForTimeout(600);
+  const card=await p.$('#hxuTd .hxu-c');const bb=await card.boundingBox();await p.mouse.move(bb.x+bb.width*.8,bb.y+bb.height*.3);await p.mouse.move(bb.x+bb.width*.85,bb.y+bb.height*.35);await p.waitForTimeout(250);
+  const ho=await p.evaluate(()=>{const c=document.querySelector('#cardPane .fx-holo');return c?getComputedStyle(c).transform:null});ok(ho&&ho!=='none','Fare üstündeyken kart eğiliyor ve parlıyor',ho);
   console.log('\n5) Grafik oluşumu');
   await p.evaluate(()=>{FX.seen.clear()});const ch=await p.evaluate(()=>{const s=ixBars(['a','b','c'],[1,2,3]);const s2=ixBars(['a','b','c'],[1,2,3]);return [/class="ch fx-in"/.test(s),/class="ch fx-in"/.test(s2)]});
   ok(ch[0]&&!ch[1],'Grafik ilk çizimde oluşuyor, aynı ekranda yeniden çizimde tekrarlamıyor',ch);

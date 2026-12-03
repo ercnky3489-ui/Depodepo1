@@ -1,9 +1,10 @@
-/* İcra esasına göre tekil föy + eski föylerden göç testi — node hx_tekil.test.js <eski.html> <yeni.html> */
+/* İcra esasına göre tekil föy: eski (borçlu başına) föylerden göç testi — node hx_tekil.test.js <app.html>
+   Eski sürüm dosyası artık yok; eski veri düzeni (pistanbul föyleri + bmap v1) testte kurulur, göçü bugünkü uygulama yapar. */
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
-const OLD=path.resolve(process.argv[2]||'../out19.html'),NEW=path.resolve(process.argv[3]||'../out20.html');const FX=path.join(__dirname,'fxhx','Dosya Durum Rapor.xlsx');
+const APP=path.resolve(process.argv[2]);const FX=path.join(__dirname,'fxhx','Dosya Durum Rapor.xlsx');
 let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{fail++;console.log('  ✗ '+m+(x!==undefined?' → '+JSON.stringify(x):''))}};
-let which=OLD;const wrap=f=>'<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(f,'utf8')+'</body></html>';
-(async()=>{const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(wrap(which))}).listen(0);await new Promise(r=>srv.once('listening',r));
+const wrap=f=>'<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(f,'utf8')+'</body></html>';
+(async()=>{const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(wrap(APP))}).listen(0);await new Promise(r=>srv.once('listening',r));
   const U='http://127.0.0.1:'+srv.address().port+'/';
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:900}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
@@ -13,15 +14,17 @@ let which=OLD;const wrap=f=>'<!doctype html><html><head><meta charset=utf8></hea
   await boot();
   await p.evaluate(()=>hxShow('yukle'));await p.waitForTimeout(150);await p.setInputFiles('#hxFile',[FX]);await p.waitForFunction(()=>HXI.files.length>0&&!HXI.prog);
   await p.click('[data-hx-act="commit"]');/* eski sayım onayı kaldırıldı; liste onayı testte __ioAuto ile atlanır */await p.waitForFunction(()=>!HXI.busy&&!HXI.files.length,null,{timeout:30000});await p.waitForTimeout(1200);
-  console.log('\n0) Eski sürüm: borçlu başına föy');
-  await p.click('#bottomNav .bn.hxn[data-hxb="dosyalar"]');await p.waitForTimeout(1200);
-  const o0=await p.evaluate(()=>({pid:S.pid,n:S.debtors.filter(d=>d.m).length}));ok(o0.n===5,'eski föy: 5 borçlu satırı',o0);
-  /* VELİ'ye telefon (UYAP/istihbarat çalışması), ALİ'ye değerlendirme notu */
-  await p.click('#bottomNav .bn.hxn[data-hxb="aktar"]');await p.waitForTimeout(800);await p.click('#aktarScreen [data-ana-imp="tel"]');await p.waitForSelector('#tbkTxt');
-  await p.fill('#tbkTxt','20000000214\t05321112233');await p.click('#tbkPrevBtn');await p.waitForTimeout(300);await p.click('#tbkGo');await p.waitForTimeout(1200);await closeModals();
-  await p.evaluate(()=>{const d=S.debtors.find(x=>x.kimlik==='10000000146');const R=getR(d.i);R.degerlendirme='Ali için not';delete R._fresh;touch(R)});await p.waitForTimeout(2500);
+  console.log('\n0) Eski düzen: borçlu başına föy (pistanbul) + bmap v1');
+  await p.evaluate(()=>{try{flushAll()}catch(e){}});await p.waitForTimeout(800);
+  const o0=await p.evaluate(async()=>{window.touch=()=>{};window.flushAll=()=>{};const ds=HX.data.hx_debtors.slice().sort((a,b)=>(+a.dosyaId||0)-(+b.dosyaId||0));const map={};const o=lsGet();
+    Object.keys(o.r).forEach(k=>{if(o.r[k].pid===HX_BPID)delete o.r[k]});delete o.p[HX_BPID];Object.keys(o.m||{}).forEach(k=>{if(k.startsWith(HX_BPID+'--'))delete o.m[k]});o.p[HX_BPID_OLD]={name:'İstanbul Varlık (eski)',n:ds.length};
+    const veli=ds.find(d=>String(d.tckn||d.kimlik||d.tcVkn||'').includes('20000000214')||/VELİ KAYA/.test(d.ad||''));
+    ds.forEach((d,i)=>{map[d.dosyaId]=i;const R={pid:HX_BPID_OLD,idx:i,durum:'',sonuc:'',degerlendirme:'',arastiran:'Test',persons:[newPerson({ad:d.ad,kimlik:String(d.tckn||d.kimlik||''),rol:'Borçlu'})],companies:[],log:[],updatedAt:new Date().toISOString()};
+      if(/ALİ YILMAZ/.test(d.ad||'')){R.degerlendirme='Ali için not';const k=newPerson({ad:'VELİ KAYA',kimlik:'20000000214',rol:'Kefil'});k.telefonlar=[{tel:'05321112233'}];R.persons.push(k)}
+      o.r[HX_BPID_OLD+'--'+i]=R});lsSet(o);await HXStore.setMeta('bmap',{v:1,map});return {n:ds.length,veli:!!veli}});
+  ok(o0.n===5,'eski düzen: 5 borçlu föyü kuruldu',o0);
   console.log('\n1) Yeni sürüm: icra esasına göre tekil föy');
-  which=NEW;await boot();
+  await p.reload();await p.waitForTimeout(300);await boot();
   await p.click('#bottomNav .bn.hxn[data-hxb="dosyalar"]');await p.waitForFunction(()=>S.pid===HX_BPID&&S.debtors.length>0,null,{timeout:20000});await p.waitForTimeout(1500);
   const r=await p.evaluate(()=>{const rows=S.debtors.filter(d=>d.m);const e=rows.find(d=>d.m2==='2024/1111');const R=e&&S.research.get(e.i);
     return {pid:S.pid,n:rows.length,esas:rows.filter(d=>d.m2==='2024/1111').length,ad:e&&e.ad,kef:e&&e.kef.map(k=>k.ad),ids:e&&e.x['HANSOFT Dosya ID'],
