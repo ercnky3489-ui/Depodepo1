@@ -30,6 +30,11 @@ const TERK=(no,basla)=>`Sonuç:\n03.12.2026 14:45 sorgu zamanı itibari ile sorg
   ok(t&&/Terk/.test(t.box)&&/31\.12\.2017/.test(t.box)&&/Yeniden işe başlama\s*—/.test(t.box),'Terk kutusu: re’sen terk tarihi ve yeniden işe başlama',t&&t.box);
   ok(t&&/Levha · Terk/.test(t.strip),'Föy kontrol şeridinde “Levha · Terk”',t&&t.strip);
   await p.screenshot({path:path.join(__dirname,'_terk.png'),clip:await p.evaluate(()=>{const r=[...document.querySelectorAll('article.ent.person')].find(x=>/AHMET KURGU/.test(x.innerText)).querySelector('.src[data-s="levha"]').getBoundingClientRect();return {x:r.left-10,y:r.top-10,width:r.width+20,height:r.height+20}})});
+  await p.evaluate(()=>{S.tab='tdetay';renderCard(true)});await p.waitForTimeout(400);
+  const td=await p.evaluate(()=>{const R=cur();const e=R.persons.find(x=>x.ad==='AHMET KURGU');const it=tdItem(R,e,'p','levha');return 'AHMET KURGU '+it.chip.replace(/<[^>]+>/g,'')+' '+it.det.replace(/<[^>]+>/g,'')+' |DOM:'+[...document.querySelectorAll('#cardPane .td-ch')].map(x=>x.textContent).join(',')});
+  ok(/AHMET KURGU[\s\S]*Terk/.test(td)&&/Re’sen terk: 31\.12\.2017/.test(td),'Toplu detayda “Terk” ve terk tarihi görünüyor (Bakılmadı değil)',td.slice(0,600));
+  await p.evaluate(()=>{S.tab='toplu';renderCard(true)});await p.waitForTimeout(300);
+  ok(await p.evaluate(()=>{const R=cur();const e=R.persons.find(x=>x.ad==='AHMET KURGU');return tsCell(e,'p','levha').t==='Terk'}),'Toplu sonuçlar matrisinde “Terk”');
   console.log('\n3) Yeniden işe başlamış: durum değişmez, kutu gösterilir');
   await p.evaluate(b=>lvPaste(S.sel,b,'terk'),await id('BEYZA KURGU'));await p.waitForSelector('#lvpTx');await p.fill('#lvpTx',TERK('0690471126','15.06.2019'));await p.click('.modal [data-m="ok"]');await p.waitForTimeout(600);
   const bz=await p.evaluate(()=>{const e=cur().persons.find(x=>x.ad==='BEYZA KURGU');return {s:(e.src.levha||{}).s||'',lt:e.levhaTerk}});
