@@ -307,7 +307,7 @@ document.addEventListener('click',e=>{if(MF.open&&e.target.closest&&e.target.clo
 /* ---------- Ana Sayfa · Portföy hikâyeleri (A10): bugün ne değişti — yalnız okuma ---------- */
 const MFS={hist:null,loading:false,at:0,cur:null,k:0,t:0};
 const mfToday0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
-function mfStCat(m){m=String(m||'');return /^Durum:/.test(m)?'durum':/^Sonuç:/.test(m)?'sonuc':/gib/i.test(m)?'gib':/levha/i.test(m)?'levha':/şirket|mersis|tsg|gazete/i.test(m)?'sirket':/sgk/i.test(m)?'sgk':/kişi|hane|kefil|eklendi/i.test(m)?'kisi':/foto|saha|masraf|tahsilat|not/i.test(m)?'saha':'diger'}
+function mfStCat(m){m=String(m||'');const l=m.toLocaleLowerCase('tr');return /^Durum:/.test(m)?'durum':/^Sonuç:/.test(m)?'sonuc':/gib/.test(l)?'gib':/levha/.test(l)?'levha':/şirket|mersis|tsg|gazete/.test(l)?'sirket':/sgk/.test(l)?'sgk':/kişi|hane|kefil|eklendi/.test(l)?'kisi':/foto|saha|masraf|tahsilat|not/.test(l)?'saha':'diger'}
 const MFS_L={durum:'Durum',sonuc:'Sonuç',gib:'GİB',levha:'Levha',sirket:'Şirket / MERSİS',sgk:'SGK',kisi:'Kişi',saha:'Saha',diger:'Diğer'};
 /* açık portföy: föy işlem kayıtları; diğer portföyler: ajanın günlük değişiklik kaydı (varsa) */
 function mfStoryData(){const t0=mfToday0();const P=new Map();let pfs=[];try{pfs=typeof pccPortfolios==='function'?pccPortfolios():[]}catch(e){}
