@@ -206,7 +206,10 @@ function yzProg(job){const el=document.querySelector('#mbOv .yz-prog b,#yzScreen
 /* ---------- görünüm ---------- */
 const YZ_ICON=`<svg class="yz-wave" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="2.4" height="8" rx="1.2"/><rect x="8.6" y="5" width="2.4" height="14" rx="1.2"/><rect x="13.2" y="7" width="2.4" height="10" rx="1.2"/><rect x="17.8" y="9.5" width="2.4" height="5" rx="1.2"/></svg>`;
 function yzAct(i,extra){return `<div class="yz-ac"><button type="button" data-yz="go" data-i="${i}"${extra?' data-t="'+extra+'"':''}>Föyü aç</button><button type="button" class="ai" data-yz="ai" data-i="${i}">✦ YZ yorumu</button></div>`}
-function yzCard(cls,head,tag,body,i,extra){return `<article class="yz-cd ${cls}"><h4><span>${head}</span>${tag?`<em>${tag}</em>`:''}</h4>${body}${yzAct(i,extra)}</article>`}
+/* Dosya durumu madalyonu (M3 · kapsül + nabız): yalnız gösterir, durumu değiştirmez */
+const YZ_DUR={'':['s0','BAŞLANMADI'],devam:['s1','DEVAM'],hacze:['s2','HACZE'],aciz:['s3','ACİZ'],tamam:['s4','TALİMAT']};
+function yzDurHTML(i){const R=S.research.get(+i);const v=(R&&R.durum)||'';const m=YZ_DUR[v]||YZ_DUR[''];let t='';try{t=DURUM_TXT[v]||'Başlanmadı'}catch(e){}return `<span class="yz-dm ${m[0]}" data-dur="${v||'yok'}" title="Dosya durumu: ${yzE(t)}" aria-label="Dosya durumu: ${yzE(t)}"><b></b>${m[1]}</span>`}
+function yzCard(cls,head,tag,body,i,extra){return `<article class="yz-cd ${cls}"><h4>${yzDurHTML(i)}<span>${head}</span>${tag?`<em>${tag}</em>`:''}</h4>${body}${yzAct(i,extra)}</article>`}
 const yzNm=x=>yzE(x.d.ad||x.d.m||'Föy');
 function yzLimit(k,L){const n=YZ.more[k]?L.length:25;return {S:L.slice(0,n),rest:L.length-n}}
 function yzMore(k,rest){return rest>0?`<button type="button" class="yz-more" data-yz="more" data-k="${k}">+${rest} föy daha</button>`:''}
@@ -234,7 +237,7 @@ function yzTahHTML(O){const L0=O.tahsil;const hi=L0.filter(x=>x.a.sc>=70).length
   const head=`<div class="yz-sum"><div><b class="g">${hi}</b><small>yüksek şans</small></div><div><b class="w">${md}</b><small>orta</small></div><button type="button" data-yz="tek" class="${YZ.tekOnly?'on':''}"><b class="v">${tek}</b><small>tek adım kaldı</small></button></div>`;
   if(!L.length)return head+yzEmpty('Değerlendirilecek föy yok.');
   return head+L.map(x=>{const a=x.a;const c=a.sc>=70?'g':a.sc>=45?'w':'t';const st=(a.steps||[])[0]||'';
-    return `<article class="yz-cd ${c}"><div class="yz-fl"><span class="yz-ring" style="--v:${a.sc}"><b>${a.sc}</b></span><div><h4><span>${yzNm(x)}</span>${x.tek?'<em>TEK ADIM</em>':''}</h4><p>${yzE((a.why||[]).join(' · ')||'belirgin bulgu yok')}</p>${st?`<p><b>Öneri:</b> ${yzE(String(st).slice(0,160))}</p>`:''}${(a.flags||[])[0]?`<p class="yz-sm">⚠ ${yzE(a.flags[0].x)}</p>`:''}</div></div>${yzAct(x.d.i)}</article>`}).join('')+yzMore('tahsil',rest)}
+    return `<article class="yz-cd ${c}"><div class="yz-fl"><span class="yz-ring" style="--v:${a.sc}"><b>${a.sc}</b></span><div><h4>${yzDurHTML(x.d.i)}<span>${yzNm(x)}</span>${x.tek?'<em>TEK ADIM</em>':''}</h4><p>${yzE((a.why||[]).join(' · ')||'belirgin bulgu yok')}</p>${st?`<p><b>Öneri:</b> ${yzE(String(st).slice(0,160))}</p>`:''}${(a.flags||[])[0]?`<p class="yz-sm">⚠ ${yzE(a.flags[0].x)}</p>`:''}</div></div>${yzAct(x.d.i)}</article>`}).join('')+yzMore('tahsil',rest)}
 function yzUndoHTML(){const U=YZ.undo.filter(u=>u.pid===S.pid);if(!U.length)return '';
   return `<div class="yz-und">${U.slice(-3).reverse().map(u=>`<p><b>${yzE(u.ad)}</b> · ${yzE(u.txt)}<button type="button" data-yz="undo" data-u="${u.id}">Geri al</button></p>`).join('')}</div>`}
 function yzMissHTML(O){const {S:L,rest}=yzLimit('kacan',O.kacan);
@@ -440,6 +443,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 :is(#mbOv,#yzScreen) .yz-prog span{display:block;height:6px;border-radius:6px;background:#141C1A;overflow:hidden}
 :is(#mbOv,#yzScreen) .yz-prog b{display:block;height:100%;background:linear-gradient(90deg,#A78BFA,#22D3EE);box-shadow:0 0 10px #22D3EE;transition:width .2s}
 :is(#mbOv,#yzScreen) .yz-prog small{color:#8FA39A;font-size:12.5px}:is(#mbOv,#yzScreen) .yz-prog em{font-style:normal;color:#F5B84B;font-size:12px}
+:is(#mbOv,#yzScreen) .yz-dm{--k:#8FA39A;flex:none;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 7px;border-radius:999px;border:1.5px solid var(--k);background:color-mix(in srgb,var(--k) 14%,#0A0D0C);color:var(--k);font:800 10.5px Inter,sans-serif;letter-spacing:.02em;white-space:nowrap;box-shadow:0 0 12px -3px var(--k)}
+:is(#mbOv,#yzScreen) .yz-cd h4 span.yz-dm{flex:none;min-width:auto;overflow:visible}
+:is(#mbOv,#yzScreen) .yz-dm b{width:8px;height:8px;border-radius:50%;background:var(--k);animation:yzDp 1.6s ease-out infinite}
+:is(#mbOv,#yzScreen) .yz-dm.s1{--k:#22D3EE}:is(#mbOv,#yzScreen) .yz-dm.s2{--k:#00E5A0}:is(#mbOv,#yzScreen) .yz-dm.s3{--k:#FF5C7A}:is(#mbOv,#yzScreen) .yz-dm.s4{--k:#F5B84B}
+@keyframes yzDp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--k) 70%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
 @keyframes yzUp{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){:is(#mbOv,#yzScreen) .yz-wrap *,#mbNav .yz-nb *{animation:none!important;transition:none!important}}`;document.head.appendChild(st)})();
 if(typeof touch==='function'){const _t=touch;touch=function(){YZ.rev=(YZ.rev||0)+1;return _t.apply(this,arguments)}}

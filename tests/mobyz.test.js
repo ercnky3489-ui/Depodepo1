@@ -31,6 +31,8 @@ let U;
     cards:[...document.querySelectorAll('#mbOv .yz-cd')].map(x=>x.textContent.replace(/\s+/g,' ').slice(0,260))}));
   ok(r.ov==='yz'&&r.pr==='true'&&r.tabs.join()==='kacan,anom,capraz,sicak,tahsil,levha,hisse,sermaye,mlevha'&&!r.kpi&&r.sw<=r.vw,'YZ ekranı: 9 alt sekme, Pano kutuları yok, yatay taşma yok',r);
   ok(r.tab==='kacan'&&r.first==='kacan','YZ açılınca ilk ekran Kaçan (1. sırada)',r);
+  {const q=await p.evaluate(()=>({n:document.querySelectorAll('#mbOv .yz-cd').length,m:[...document.querySelectorAll('#mbOv .yz-cd')].map(c=>{const d=c.querySelector('h4 .yz-dm'),s=c.querySelector('h4>span:not(.yz-dm)');return d?d.textContent.trim()+'|'+Math.round(s.getBoundingClientRect().width):null}),sw:document.documentElement.scrollWidth-innerWidth}));
+    ok(q.n>0&&q.m.every(x=>x&&+x.split('|')[1]>=110)&&q.sw<=0,'Telefon: her YZ kartında durum kapsülü var, ad okunur genişlikte, taşma yok',q);await p.screenshot({path:'_yz_mad_mob.png'})}
   await p.tap('#mbOv .yz-tabs [data-k="anom"]');await p.waitForTimeout(300);
   r.cards=await p.evaluate(()=>[...document.querySelectorAll('#mbOv .yz-cd')].map(x=>x.textContent.replace(/\s+/g,' ').slice(0,260)));
   ok(r.cards.some(c=>/KURGU BORÇLU/.test(c)&&/YÜKSEK/.test(c)&&/ayrıldı|Payını devretti/.test(c)),'Anomali: takipten sonra ortaklıktan ayrılma (UYAP) ve pay devri (gazete) yakalanıyor',r.cards);
