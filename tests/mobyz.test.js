@@ -15,7 +15,7 @@ async function setup(b,ctxOpt,errs){const ctx=await b.newContext(ctxOpt);const p
     c.yetkililer=[{ad:'KURGU BORÇLU',yetki:'Müdür'}];c.src.mersis={s:'var',n:'aktif',t:Date.now()};c.uyap=[{tc:'10000000146',gorev:'Ortak',bas:'2020-01-01',bit:'2026-03-01',aktif:false}];
     c.levhalar=[{vd:'KURGU VD',yillar:[{yil:'2024',matrah:'250.000,00'},{yil:'2025',matrah:'300.000,00'}]}];R.companies.push(c);S.research.set(0,R);
     const A=getR(1);A._fresh=false;A.durum='aciz';A.degerlendirme='Borçlunun eşinin işyeri var. YILDIZ GIDA LTD ŞTİ ile çalışıyor.';A.log=[{t:Date.now()-10*864e5,who:'K',m:'Durum: Devam → Aciz'}];
-    A.persons[0].src.sgk={s:'var',n:'yeni işyeri',t:Date.now()-864e5};S.research.set(1,A);
+    A.persons[0].src.gib={s:'var',n:'FAAL yeni',t:Date.now()-864e5};S.research.set(1,A);
     MS.tsg={pid:S.pid,at:Date.now(),docs:1,up:[],cos:[{key:'k1',unvan:'KURGU TİCARET LTD. ŞTİ.',sicil:'9',kisiler:[{ad:'KURGU BORÇLU',tc:'',roller:[{r:'Pay devreden',d:'15.04.2026'}]}],ilanlar:[{turler:['Pay devri'],tescil:rec,konu:'Pay devri tescili',gSayi:'1234'}],olaylar:[]}]}},dd(Date.now()-5*864e5));
   return {ctx,p}}
 let U;

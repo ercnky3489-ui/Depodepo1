@@ -20,7 +20,7 @@ function mfProg(R){let ok=0,n=0;mfEnts(R).forEach(o=>mfReq(R,o).forEach(x=>{if(x
 function mfOther(kim,i){kim=mfDig(kim);if(kim.length<10)return [];const out=[];(S.debtors||[]).forEach(d=>{if(d.i===i)return;const R=S.research.get(d.i);
   const hit=mfDig(d.kimlik)===kim||(R&&!R._fresh&&mfEnts(R).some(o=>mfDig(o.c?o.e.vkn:o.e.kimlik)===kim));if(hit)out.push({i:d.i,ad:d.ad})});return out}
 function mfErr(v){return !!(v&&/sorgulanamad|hata|başarısız|error/i.test(String(v.n||'')))}
-const MF_SRC=[{k:'gib',l:'GİB',sub:'Vergi kaydı · e-vergi levhası',keys:['gib','levha']},{k:'sgk',l:'SGK',sub:'İşyeri · yetkili sorgusu',keys:['sgk','sgkyet']},
+const MF_SRC=[{k:'gib',l:'GİB',sub:'Vergi kaydı · e-vergi levhası',keys:['gib','levha']},{k:'sgk',l:'SGK',sub:'Yetkili sorgusu',keys:['sgkyet']},
   {k:'mersis',l:'MERSİS',sub:'Firma ve yetkili kaydı',keys:['mersis']},{k:'tsg',l:'Ticaret Sicili',sub:'Ticaret Sicil Gazetesi',keys:['tsg']},
   {k:'osint',l:'Google / OSINT',sub:'Google · sosyal medya · telefon',keys:['google','sosyal','getcontact']},{k:'uyap',l:'UYAP',sub:'Hisse haczi kayıtları',keys:[]}];
 function mfSrcStat(R,S0){const st={v:0,y:0,b:0,err:0,ok:0,upd:0,rows:[],hist:[]};
@@ -126,7 +126,7 @@ function mfSheet(html,k){const ov=document.getElementById('mfOv');if(!ov)return;
 function mfShClose(){const sh=document.getElementById('mfSheet');if(sh){sh.remove()}MF.sheet=null}
 function mfEntById(R,id){return (R.persons||[]).find(x=>x.id===id)||(R.companies||[]).find(x=>x.id===id)||null}
 function mfEntSheet(id){const i=MF.i,R=getR(i);const e=mfEntById(R,id);if(!e){toast('Kayıt bulunamadı.');return}const isC=(R.companies||[]).includes(e);
-  const keys=isC?['mersis','tsg','sosyal','google','levha']:['gib','levha','sgk','sgkyet','mersis','tsg','sosyal','getcontact','google'];
+  const keys=isC?['mersis','tsg','sosyal','google','levha']:['gib','levha','sgkyet','mersis','tsg','sosyal','getcontact','google'];
   const rows=keys.map(k=>{const v=(e.src||{})[k]||{};return `<tr><th>${mfEsc(SRC_FULL[k]||k)}</th><td><span class="mf-st ${mfErr(v)?'neg':mfStC(v.s)}">${mfErr(v)?'Hata':mfStT(v.s)}</span>${v.n?`<small>${mfEsc(String(v.n).split('\n')[0].slice(0,110))}</small>`:''}</td><td class="mf-d">${v.t?mfEsc(mfDay(v.t)):''}</td></tr>`}).join('');
   const oth=mfOther(isC?e.vkn:e.kimlik,i);const sg=(e.sorguGecmis||[]).slice().sort((a,b)=>b.t-a.t).slice(0,15);
   const fld=(l,v)=>v?`<div><span>${l}</span><b>${mfEsc(v)}</b></div>`:'';let rel='';

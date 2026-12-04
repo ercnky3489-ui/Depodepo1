@@ -15,7 +15,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   const btn=await p.evaluate(()=>{const b=document.querySelector('#bottomNav .bn.hxn[data-hxb="aktar"]');return b?[b.textContent.trim(),getComputedStyle(b).display]:null});ok(btn&&/İçe Aktarma/.test(btn[0])&&btn[1]!=='none','İstanbul menüsünde “İçe Aktarma” görünüyor',btn);
   await p.click('#bottomNav .bn.hxn[data-hxb="aktar"]');await p.waitForFunction(()=>S.screen==='aktar'&&!!document.querySelector('#aktarScreen .akt-sec'),null,{timeout:15000});await p.waitForTimeout(300);
   const st=await p.evaluate(()=>({pid:S.pid,bp:HX_BPID,cards:[...document.querySelectorAll('#aktarScreen [data-ana-imp]')].map(x=>x.dataset.anaImp),badge:(document.querySelector('#aktarScreen .akt-hx')||{}).textContent||'',pressed:(document.querySelector('#bottomNav [data-hxb="aktar"]')||{}).getAttribute('aria-pressed')}));
-  ok(st.pid===st.bp,'İstanbul föy portföyü açık',st.pid);ok(['gib','sgk','syt','tel'].every(k=>st.cards.includes(k)),'GİB, SGK İşyeri, SGK Yetkili, Telefon kartları',st.cards);
+  ok(st.pid===st.bp,'İstanbul föy portföyü açık',st.pid);ok(['gib','syt','tel'].every(k=>st.cards.includes(k))&&!st.cards.includes('sgk'),'GİB, SGK Yetkili, Telefon kartları var; SGK İşyeri kartı yok',st.cards);
   ok(/İstanbul borçlu föylerine yazılır/.test(st.badge),'Kayıtların İstanbul föylerine yazılacağı belirtiliyor',st.badge);ok(st.pressed==='true','Menüde seçili görünüyor');
   await p.screenshot({path:path.join(__dirname,'hx_aktar.png')});
   console.log('\n2) Telefon sonucu kaydet → İstanbul föyüne düşsün');
