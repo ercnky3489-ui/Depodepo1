@@ -11,7 +11,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
   await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
   let r=await p.evaluate(()=>({mob:document.documentElement.getAttribute('data-ui'),on:document.body.classList.contains('mb-on'),nav:document.querySelector('#mbNav').checkVisibility(),old:document.querySelector('#bottomNav').checkVisibility(),tabs:[...document.querySelectorAll('#mbNav .mb-nl')].map(x=>x.textContent),sw:document.documentElement.scrollWidth,logo:!!document.querySelector('#mtsScreen .mts-logo svg.mb-logo')}));
   ok(r.mob==='mob'&&r.on&&r.nav&&!r.old,'Telefonda yeni alt menü görünüyor, eski menü gizli',r);
-  ok(r.tabs.join('|')==='Ana Sayfa|Föyler|Saha|YZ|Sicil','Alt menü sekmeleri: Ana Sayfa · Föyler · Saha · YZ · Sicil (Ofis ve Pano kaldırıldı)',r.tabs);
+  ok(r.tabs.join('|')==='Ana Sayfa|Föyler|YZ|Saha|Sicil','Alt menü sekmeleri: Ana Sayfa · Föyler · YZ · Saha · Sicil (Ofis ve Pano kaldırıldı)',r.tabs);
   ok(r.sw<=390,'Açılış ekranı telefonda yatay taşmıyor',r.sw);ok(r.logo,'Açılış ekranında terazi logosu');
   await p.evaluate(async()=>{await openPortfolio('pA');showScreen('dosyalar');[0,1,2].forEach(i=>{const R=getR(i);R._fresh=false;R.durum=i<2?'hacze':'devam';R.persons[0].adres=i===0?'Kurgu Mah. 1 Sk.':'';R.persons[0].telefonlar=i===0?[{id:'t',tel:'05001112233',def:true}]:[];if(i===0){R.persons[0].src.gib={s:'var',n:''};R.persons[0].gibData={vkn:'1',vd:'X',durum:'FAAL'}}R.updatedAt=new Date().toISOString();S.research.set(i,R)})});
   await p.click('[data-mb-go="home"]');await p.waitForTimeout(500);

@@ -187,8 +187,9 @@ function yzBriefSheet(i,k){const x=(YZ.cache&&YZ.cache.O.capraz||[]).find(z=>z.d
   msSheet(`<h3 style="--c:#2DD4D4">Haciz brifingi</h3><p class="ms-sub">${yzE(x.d.ad||'')} · ${yzE(y.c.unvan||'')}</p><ul class="yz-bl">${yzBrief(y).map(s=>`<li>${yzE(s)}</li>`).join('')}</ul><div class="yz-ac"><button type="button" data-yz="go" data-i="${x.d.i}" data-t="sirket">Föyü aç</button><button type="button" class="ai" data-yz="ai" data-i="${x.d.i}">✦ YZ yorumu</button></div>`)}
 
 /* ---------- alt menü: Pano → YZ ---------- */
-function yzNav(){const nav=document.getElementById('mbNav');if(!nav)return;const b=nav.querySelector('[data-mb-go="pano"]');if(!b)return;
-  b.dataset.mbGo='yz';b.classList.add('yz-nb');b.setAttribute('aria-label','Yapay Zeka');b.innerHTML=`<span class="yz-ic">${YZ_ICON}</span><span class="mb-nl">YZ</span>`}
+function yzNav(){const nav=document.getElementById('mbNav');if(!nav)return;const b=nav.querySelector('[data-mb-go="pano"]');if(!b){yzNavOrder();return}
+  b.dataset.mbGo='yz';b.classList.add('yz-nb');b.setAttribute('aria-label','Yapay Zeka');b.innerHTML=`<span class="yz-ic">${YZ_ICON}</span><span class="mb-nl">YZ</span>`;yzNavOrder()}
+function yzNavOrder(){const nav=document.getElementById('mbNav');if(!nav)return;const y=nav.querySelector('[data-mb-go="yz"]'),s=nav.querySelector('[data-mb-go="saha"]');if(y&&s&&y.compareDocumentPosition(s)&Node.DOCUMENT_POSITION_PRECEDING)nav.insertBefore(y,s)}
 if(typeof mbBuild==='function'){const _b=mbBuild;mbBuild=function(){const r=_b.apply(this,arguments);try{yzNav()}catch(e){}return r}}
 try{yzNav()}catch(e){}
 if(typeof mbGo==='function'){const _g=mbGo;mbGo=function(t){if(t==='yz'){yzOpen();return}return _g.apply(this,arguments)}}
