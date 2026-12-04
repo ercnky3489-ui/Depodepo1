@@ -27,7 +27,7 @@ let U;
   ok(r.ui==='desk'&&ia>=0&&iy===ia+1&&ii>iy,'Sol menüde “Yapay Zeka” Aşamalar ile İçe Aktarma arasında',r);
   await p.click('#bottomNav .bn[data-scr="yz"]');await p.waitForTimeout(600);
   r=await p.evaluate(()=>({sc:S.screen,vis:!document.getElementById('yzScreen').hidden,ly:document.getElementById('layout').hidden,pr:document.querySelector('#bottomNav .bn[data-scr="yz"]').getAttribute('aria-pressed'),tabs:[...document.querySelectorAll('#yzScreen .yz-tabs button')].map(x=>x.dataset.k),sw:document.documentElement.scrollWidth,vw:innerWidth}));
-  ok(r.sc==='yz'&&r.vis&&r.ly&&r.pr==='true'&&r.tabs.join()==='anom,capraz,sicak,tahsil,kacan,levha,hisse,sermaye,mlevha'&&r.sw<=r.vw,'Masaüstü YZ ekranı açılıyor: 9 alt sekme, menüde işaretli, taşma yok',r);
+  ok(r.sc==='yz'&&r.vis&&r.ly&&r.pr==='true'&&r.tabs.join()==='kacan,anom,capraz,sicak,tahsil,levha,hisse,sermaye,mlevha'&&r.sw<=r.vw,'Masaüstü YZ ekranı açılıyor: 9 alt sekme, menüde işaretli, taşma yok',r);
   const cards=async k=>{await p.click(`#yzScreen .yz-tabs [data-k="${k}"]`);await p.waitForTimeout(300);return p.evaluate(()=>[...document.querySelectorAll('#yzScreen .yz-cd')].map(x=>x.textContent.replace(/\s+/g,' ')))};
   r=await cards('levha');
   ok(r.length===1&&/KURGU TİCARET/.test(r[0])&&/%75 düştü/.test(r[0])&&/takipten sonra/.test(r[0])&&/DİKKAT/.test(r[0]),'Levha gelir: takipten sonra %75 beyan düşüşü kırmızı',r);

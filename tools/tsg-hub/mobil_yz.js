@@ -3,8 +3,8 @@
    M1: uygulamadaki istihbarat kurallarıyla anında yorum (veri dışarı çıkmaz).
    M2: kartta "✦ YZ yorumu" düğmesi — basınca yalnız o föyün özeti (TCKN/VKN hariç) Claude'a gönderilir.
    YZ hiçbir kaydı değiştirmez, durum değiştirmez, silmez. Bilgisayardaki Pano aynen durur. */
-const YZ={tab:'anom',ai:{},aiBusy:null,cache:null,more:{},undo:[],showKept:false};
-const YZ_T=[['anom','⚠ Anomali'],['capraz','⇄ Çapraz'],['sicak','⚡ Sıcak'],['tahsil','₺ Tahsilat'],['kacan','👁 Kaçan'],['levha','💹 Levha gelir'],['hisse','⚖ Hisse haczi'],['sermaye','📈 Sermaye'],['mlevha','🏛 MERSİS+Levha']];
+const YZ={tab:'kacan',ai:{},aiBusy:null,cache:null,more:{},undo:[],showKept:false};
+const YZ_T=[['kacan','👁 Kaçan'],['anom','⚠ Anomali'],['capraz','⇄ Çapraz'],['sicak','⚡ Sıcak'],['tahsil','₺ Tahsilat'],['levha','💹 Levha gelir'],['hisse','⚖ Hisse haczi'],['sermaye','📈 Sermaye'],['mlevha','🏛 MERSİS+Levha']];
 const YZ_DAY=864e5,YZ_HOT=45;
 const yzE=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yzF=s=>{try{return msFold(s)}catch(e){return String(s||'').toLocaleUpperCase('tr').replace(/[^0-9A-ZÇĞİÖŞÜ]+/g,' ').trim()}};
@@ -26,8 +26,14 @@ function yzSeen(){try{return +localStorage.getItem('yz-seen')||0}catch(e){return
 function yzSetSeen(){try{localStorage.setItem('yz-seen',String(Date.now()))}catch(e){}}
 
 /* TSG: föydeki kişilerle eşleşen gazete kişileri (yalnız okunmuş gazeteler) */
-function yzTsgLinks(R){const cos=(MS.tsg&&MS.tsg.cos)||[];const out=[];if(!cos.length)return out;
-  (R.persons||[]).forEach(p=>cos.forEach(c=>yzKis(c).forEach(k=>{if(yzPerMatch(p,k))out.push({p,c,k})})));return out}
+function yzTsgIdx(){const T=MS.tsg;if(!T||!(T.cos||[]).length)return null;if(YZ._ix&&YZ._ix.T===T&&YZ._ix.at===T.at&&YZ._ix.n===T.cos.length)return YZ._ix.v;
+  const byTc=new Map(),byNm=new Map();const put=(M,k,v)=>{let L=M.get(k);if(!L)M.set(k,L=[]);L.push(v)};
+  T.cos.forEach(c=>yzKis(c).forEach(k=>{const t=yzTc(k.tc);if(t.length===11)put(byTc,t,{c,k});if(k.ad)put(byNm,yzF(k.ad),{c,k})}));
+  const v={byTc,byNm};YZ._ix={T,at:T.at,n:T.cos.length,v};YZ._lk=new WeakMap();return v}
+function yzTsgLinks(R){const ix=yzTsgIdx();if(!ix)return [];if(!YZ._lk)YZ._lk=new WeakMap();const m=YZ._lk.get(R);if(m&&m.np===(R.persons||[]).length)return m.out;
+  const out=[];(R.persons||[]).forEach(p=>{const seen=new Set();const C=[];const t=yzTc(p.kimlik);if(t.length===11)C.push(...(ix.byTc.get(t)||[]));if(p.ad)C.push(...(ix.byNm.get(yzF(p.ad))||[]));
+    C.forEach(x=>{if(seen.has(x))return;seen.add(x);if(yzPerMatch(p,x.k))out.push({p,c:x.c,k:x.k})})});
+  YZ._lk.set(R,{np:(R.persons||[]).length,out});return out}
 
 /* ---------- Y1 · Anomali ---------- */
 function yzAnom(d,R){let z;try{z=zcEvents(R,d.i,'all')}catch(e){z={ev:[],ref:{}}}const ref=z.ref||{};const L=[];
@@ -161,9 +167,9 @@ function yzMiss(d,R){if(R.durum!=='aciz')return null;const W=[];const txt=String
   if(yeni)W.unshift({lvl:'new',x:`Aciz işaretlendikten sonra yeni olumlu sonuç: ${yeni.ad} · ${yeni.k.toUpperCase()} (${yzD(yeni.t)}). Acizden çıkarılması değerlendirilebilir.`});
   return W.filter(w=>w.lvl!=='info').length?{W,yeni,acizT}:null}
 
-function yzScan(){const key=[S.pid,(S.debtors||[]).length,MS.tsg&&MS.tsg.at,S._rev||0].join('|');const t0=Date.now();
-  const debs=yzDebs();const now=Date.now();const O={anom:[],capraz:[],sicak:[],tahsil:[],kacan:[],kept:[],levha:[],hisse:[],sermaye:[],mlevha:[],noRef:0,n:debs.length};
-  debs.forEach(({d,R})=>{try{const a=yzAnom(d,R);if(!a.ref.t)O.noRef++;if(a.L.length)O.anom.push({d,R,L:a.L,ref:a.ref});
+function yzKey(){return [S.pid,(S.debtors||[]).length,MS.tsg&&MS.tsg.at,(MS.tsg&&MS.tsg.cos||[]).length,YZ.rev||0,yzSeen()].join('|')}
+function yzEmptyO(n){return {anom:[],capraz:[],sicak:[],tahsil:[],kacan:[],kept:[],levha:[],hisse:[],sermaye:[],mlevha:[],noRef:0,n}}
+function yzScanOne(O,d,R,now){try{const a=yzAnom(d,R);if(!a.ref.t)O.noRef++;if(a.L.length)O.anom.push({d,R,L:a.L,ref:a.ref});
     const c=yzCross(d,R);if(c.length)O.capraz.push({d,R,L:c});
     const h=yzHot(d,R,now);if(h.length)O.sicak.push({d,R,L:h});
     const t=yzTah(d,R);if(t)O.tahsil.push(Object.assign({d,R},t));
@@ -171,16 +177,32 @@ function yzScan(){const key=[S.pid,(S.debtors||[]).length,MS.tsg&&MS.tsg.at,S._r
     const lv=yzLevha(d,R);if(lv.length)O.levha.push({d,R,L:lv});
     const hs=yzHisse(d,R);if(hs.length)O.hisse.push({d,R,L:hs});
     const se=yzSermaye(d,R);if(se.length)O.sermaye.push({d,R,L:se});
-    const ml=yzMlevha(d,R);if(ml.length)O.mlevha.push({d,R,L:ml})}catch(e){console.warn('yz',d&&d.i,e)}});
-  const red=x=>x.L.filter(l=>l.lvl==='red').length;
+    const ml=yzMlevha(d,R);if(ml.length)O.mlevha.push({d,R,L:ml})}catch(e){console.warn('yz',d&&d.i,e)}}
+function yzSortO(O){const red=x=>x.L.filter(l=>l.lvl==='red').length;
   O.anom.sort((a,b)=>red(b)-red(a)||b.L[0].t-a.L[0].t);
   O.sicak.sort((a,b)=>Math.max(...b.L.map(x=>x.t||0))-Math.max(...a.L.map(x=>x.t||0)));
   O.tahsil.sort((a,b)=>b.a.sc-a.a.sc);
   O.kacan.sort((a,b)=>(b.yeni?1:0)-(a.yeni?1:0)||b.W.filter(w=>w.lvl==='red').length-a.W.filter(w=>w.lvl==='red').length);
   const nr=x=>x.L.reduce((s,y)=>s+y.N.filter(n=>n.lvl==='red').length,0),ng=x=>x.L.reduce((s,y)=>s+y.N.filter(n=>n.lvl==='good').length,0);
-  ['levha','hisse','sermaye','mlevha'].forEach(k=>O[k].sort((a,b)=>nr(b)-nr(a)||ng(b)-ng(a)));
-  O.ms=Date.now()-t0;YZ.cache={key,O};return O}
-
+  ['levha','hisse','sermaye','mlevha'].forEach(k=>O[k].sort((a,b)=>nr(b)-nr(a)||ng(b)-ng(a)));return O}
+/* Tek föyü yeniden değerlendir (Kaçan işlemlerinden sonra bütün portföyü taramamak için) */
+function yzPatchOne(i){i=+i;const C=YZ.cache;if(!C||YZ.job){YZ.cache=null;return}const O=C.O;const d=(S.debtors||[]).find(x=>x.i===i);const R=S.research.get(i);if(!d||!R){YZ.cache=null;return}
+  ['anom','capraz','sicak','tahsil','kacan','kept','levha','hisse','sermaye','mlevha'].forEach(k=>{O[k]=O[k].filter(x=>x.d.i!==i)});
+  if(YZ._lk)YZ._lk.delete(R);const T=yzEmptyO(0);yzScanOne(T,d,R,Date.now());['anom','capraz','sicak','tahsil','kacan','kept','levha','hisse','sermaye','mlevha'].forEach(k=>O[k].push(...T[k]));
+  yzSortO(O);C.key=yzKey()}
+/* Senkron tarama (eski çağrılar için); ekran için yzScanAsync kullanılır */
+function yzScan(){const key=yzKey();if(YZ.cache&&YZ.cache.key===key)return YZ.cache.O;const t0=Date.now();YZ._lk=new WeakMap();
+  const debs=yzDebs();const now=Date.now();const O=yzEmptyO(debs.length);debs.forEach(({d,R})=>yzScanOne(O,d,R,now));yzSortO(O);
+  O.ms=Date.now()-t0;YZ.cache={key,O};YZ.job=null;return O}
+/* Parça parça tarama: her ~12 ms'de bir ekrana nefes aldırır, böylece uygulama donmaz. İlk parça hemen çalışır (küçük portföy anında biter). */
+function yzScanAsync(){const key=yzKey();if(YZ.cache&&YZ.cache.key===key)return YZ.cache.O;
+  if(YZ.job&&YZ.job.key===key)return null;
+  const debs=yzDebs();const job={key,debs,i:0,O:yzEmptyO(debs.length),now:Date.now(),t0:Date.now()};YZ.job=job;YZ._lk=new WeakMap();
+  const step=first=>{if(YZ.job!==job)return;const lim=performance.now()+12;while(job.i<job.debs.length&&performance.now()<lim){const {d,R}=job.debs[job.i++];yzScanOne(job.O,d,R,job.now)}
+    if(job.i<job.debs.length){yzProg(job);setTimeout(()=>step(false),0);return}
+    yzSortO(job.O);job.O.ms=Date.now()-job.t0;YZ.cache={key,O:job.O};YZ.job=null;if(!first)yzRefresh();return true};
+  if(step(true)===true)return YZ.cache.O;return null}
+function yzProg(job){const el=document.querySelector('#mbOv .yz-prog b,#yzScreen .yz-prog b');if(el){const pc=Math.round(job.i/Math.max(1,job.debs.length)*100);el.style.width=pc+'%';const s=el.parentNode.parentNode.querySelector('small');if(s)s.textContent=job.i+' / '+job.debs.length+' föy tarandı'}}
 /* ---------- görünüm ---------- */
 const YZ_ICON=`<svg class="yz-wave" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="2.4" height="8" rx="1.2"/><rect x="8.6" y="5" width="2.4" height="14" rx="1.2"/><rect x="13.2" y="7" width="2.4" height="10" rx="1.2"/><rect x="17.8" y="9.5" width="2.4" height="5" rx="1.2"/></svg>`;
 function yzAct(i,extra){return `<div class="yz-ac"><button type="button" data-yz="go" data-i="${i}"${extra?' data-t="'+extra+'"':''}>Föyü aç</button><button type="button" class="ai" data-yz="ai" data-i="${i}">✦ YZ yorumu</button></div>`}
@@ -242,7 +264,10 @@ const yzSermayeHTML=O=>yzToolHTML('sermaye',O,'Ticaret Sicil Gazetesi’nde bor�
 const yzMlevhaHTML=O=>yzToolHTML('mlevha',O,'<b>MERSİS’i sorgulanmış ve e-vergi levhası çıkmış</b> şirketler: MERSİS durumu ile levha yılı, yetkililer, adres ve haciz uygunluğu.','MERSİS ve levhası birlikte olan şirket yok.',
   y=>`<p><b>${yzE(y.c.unvan||'Şirket')}</b>${y.dur?' · '+yzE(y.dur):''}</p><div class="yz-chk"><span class="y">MERSİS ✓</span><span class="y">Levha ${y.lv.length} yıl</span><span class="${String(y.c.adres||'').trim()?'y':''}">Adres ${String(y.c.adres||'').trim()?'✓':'–'}</span>${y.ok?'<span class="y">Hacze uygun</span>':''}</div>${yzNotes(y.N)}`,'UYGUN');
 
-function yzBodyHTML(){const O=yzScan();const n={anom:O.anom.length,capraz:O.capraz.length,sicak:O.sicak.length,tahsil:O.tahsil.filter(x=>x.a.sc>=70).length,kacan:O.kacan.length,levha:O.levha.length,hisse:O.hisse.length,sermaye:O.sermaye.length,mlevha:O.mlevha.length};
+function yzProgHTML(stale){const j=YZ.job;const n=j?j.debs.length:0,i=j?j.i:0;return `<div class="yz-prog"><span><b style="width:${Math.round(i/Math.max(1,n)*100)}%"></b></span><small>${i} / ${n} föy tarandı</small>${stale?'<em>Önceki sonuçlar gösteriliyor · güncelleniyor</em>':''}</div>`}
+function yzBodyHTML(){let O=yzScanAsync();let pre='';if(!O){const st=YZ.cache&&String(YZ.cache.key).split('|')[0]===String(S.pid)?YZ.cache.O:null;pre=yzProgHTML(!!st);if(!st)return pre;O=st}
+  return pre+yzBodyHTML2(O)}
+function yzBodyHTML2(O){const n={anom:O.anom.length,capraz:O.capraz.length,sicak:O.sicak.length,tahsil:O.tahsil.filter(x=>x.a.sc>=70).length,kacan:O.kacan.length,levha:O.levha.length,hisse:O.hisse.length,sermaye:O.sermaye.length,mlevha:O.mlevha.length};
   const tabs=`<div class="yz-tabs" role="tablist">${YZ_T.map(([k,l])=>`<button type="button" role="tab" aria-selected="${YZ.tab===k}" class="${YZ.tab===k?'on':''}" data-yz="tab" data-k="${k}">${l}${n[k]?`<b>${n[k]}</b>`:''}</button>`).join('')}</div>`;
   const body=YZ.tab==='anom'?yzAnomHTML(O):YZ.tab==='capraz'?yzCrossHTML(O):YZ.tab==='sicak'?yzHotHTML(O):YZ.tab==='tahsil'?yzTahHTML(O):YZ.tab==='levha'?yzLevhaHTML(O):YZ.tab==='hisse'?yzHisseHTML(O):YZ.tab==='sermaye'?yzSermayeHTML(O):YZ.tab==='mlevha'?yzMlevhaHTML(O):yzMissHTML(O);
   return tabs+`<div class="yz-list">${body}</div>`}
@@ -253,7 +278,7 @@ function yzHost(){if(typeof MB!=='undefined'&&MB.ov==='yz'){const o=document.get
   const d=document.getElementById('yzScreen');if(d&&!d.hidden&&S.screen==='yz')return {box:d,sc:d};return null}
 function yzRefresh(){const h=yzHost();if(!h)return;const b=h.box.querySelector('#yzBody');if(!b){h.box.innerHTML=yzHTML();return}const st=h.sc.scrollTop;b.innerHTML=yzBodyHTML();h.sc.scrollTop=st}
 /* masaüstü: sol menüde Aşamalar ile İçe Aktarma arasında "Yapay Zeka" ekranı */
-function yzDeskRender(){const el=document.getElementById('yzScreen');if(!el)return;YZ.more={};YZ.cache=null;el.innerHTML=yzHTML();el.scrollTop=0;
+function yzDeskRender(){const el=document.getElementById('yzScreen');if(!el)return;YZ.more={};YZ.tab='kacan';el.innerHTML=yzHTML();el.scrollTop=0;
   try{if(S.pid&&(!MS.tsg||MS.tsg.pid!==S.pid))msTsgLoad()}catch(e){}}
 function yzGo(i,t){if(typeof MB!=='undefined'&&MB.ov==='yz'){try{msGo(i,t||'')}catch(x){}return}
   try{msSheetClose()}catch(x){}i=+i;const tab=({sirket:'sirket',tsg:'tsg',degerlendirme:'degerlendirme'})[t]||'';
@@ -270,16 +295,16 @@ function yzDurApply(i,v){i=+i;const R=getR(i),d=(S.debtors||[]).find(x=>x.i===i)
   const old={durum:R.durum||'',sonuc:R.sonuc,durumMan:R.durumMan};
   slSetDurum(i,v,'YZ › Gözden kaçan · 2. onay');
   yzUndoPush(R,d,(DURUM_TXT[old.durum]||'Başlanmadı')+' → '+(DURUM_TXT[v]||'Başlanmadı'),()=>{const X=getR(i);if(!X)return;X.durum=old.durum;X.sonuc=old.sonuc;X.durumMan=old.durumMan;logAct(X,'Durum geri alındı: '+(DURUM_TXT[old.durum]||'Başlanmadı')+' (YZ)');touch(X,true)});
-  msSheetClose();YZ.cache=null;yzRefresh();toast('Durum değişti · “Geri al” Kaçan sekmesinin üstünde.');try{if(typeof renderList==='function')renderList()}catch(e){}}
+  msSheetClose();yzPatchOne(i);yzRefresh();toast('Durum değişti · “Geri al” Kaçan sekmesinin üstünde.');try{if(typeof renderList==='function')renderList()}catch(e){}}
 function yzKeepSheet(i){i=+i;const d=(S.debtors||[]).find(x=>x.i===i);if(!d)return;
   msSheet(`<h3 style="--c:#00E5A0">Acizde kalsın · ikinci onay</h3><p class="ms-sub"><b>${yzE(d.ad||'Föy')}</b> aciz olarak kalır ve bu föy <b>yeni bir bilgi girilene kadar</b> Gözden kaçan listesinde gösterilmez. Durum ve kayıtlar değişmez.</p><div class="yz-ac"><button type="button" class="ok" data-yz="keepok" data-i="${i}">Evet, acizde kalsın</button><button type="button" data-yz="no">Vazgeç</button></div>`)}
 function yzKeepApply(i){i=+i;const R=getR(i),d=(S.debtors||[]).find(x=>x.i===i);if(!R||!d)return;const prev=R.yzOk&&R.yzOk.kacan?Object.assign({},R.yzOk.kacan):null;
   R.yzOk=Object.assign({},R.yzOk,{kacan:{sig:yzSig(R),t:Date.now(),who:getArastiran()}});logAct(R,'YZ: Acizde kalsın (görüldü, 2. onay)');touch(R,true);
   yzUndoPush(R,d,'Acizde kalsın',()=>{const X=getR(i);if(!X)return;X.yzOk=Object.assign({},X.yzOk,{kacan:prev});logAct(X,'YZ: “Acizde kalsın” geri alındı');touch(X,true)});
-  msSheetClose();YZ.cache=null;yzRefresh();toast('Föy “acizde kalsın” olarak işaretlendi · geri alınabilir.')}
-function yzUnkeep(i){i=+i;const R=getR(i);if(!R||!R.yzOk)return;const prev=R.yzOk.kacan;R.yzOk=Object.assign({},R.yzOk,{kacan:Object.assign({},prev,{sig:'geri:'+Date.now()})});logAct(R,'YZ: Gözden kaçan listesine geri alındı');touch(R,true);YZ.cache=null;yzRefresh()}
-function yzUndo(id){const k=YZ.undo.findIndex(u=>u.id===id);if(k<0)return;const u=YZ.undo[k];try{u.back()}catch(e){console.warn(e)}YZ.undo.splice(k,1);YZ.cache=null;yzRefresh();toast('Geri alındı.');try{if(typeof renderList==='function')renderList()}catch(e){}}
-function yzOpen(){const ov=document.getElementById('mbOv');if(!ov)return;try{if(MB.ov&&MB.ov!=='yz')mbClose()}catch(e){}MB.ov='yz';ov.dataset.k='yz';YZ.more={};ov.innerHTML=yzHTML();ov.hidden=false;ov.scrollTop=0;document.body.classList.add('mb-ov-on');try{mbSync()}catch(e){}
+  msSheetClose();yzPatchOne(i);yzRefresh();toast('Föy “acizde kalsın” olarak işaretlendi · geri alınabilir.')}
+function yzUnkeep(i){i=+i;const R=getR(i);if(!R||!R.yzOk)return;const prev=R.yzOk.kacan;R.yzOk=Object.assign({},R.yzOk,{kacan:Object.assign({},prev,{sig:'geri:'+Date.now()})});logAct(R,'YZ: Gözden kaçan listesine geri alındı');touch(R,true);yzPatchOne(i);yzRefresh()}
+function yzUndo(id){const k=YZ.undo.findIndex(u=>u.id===id);if(k<0)return;const u=YZ.undo[k];try{u.back()}catch(e){console.warn(e)}YZ.undo.splice(k,1);yzPatchOne(u.i);yzRefresh();toast('Geri alındı.');try{if(typeof renderList==='function')renderList()}catch(e){}}
+function yzOpen(){const ov=document.getElementById('mbOv');if(!ov)return;try{if(MB.ov&&MB.ov!=='yz')mbClose()}catch(e){}MB.ov='yz';ov.dataset.k='yz';YZ.more={};YZ.tab='kacan';ov.innerHTML=yzHTML();ov.hidden=false;ov.scrollTop=0;document.body.classList.add('mb-ov-on');try{mbSync()}catch(e){}
   try{if(S.pid&&(!MS.tsg||MS.tsg.pid!==S.pid))msTsgLoad()}catch(e){}}
 
 /* ---------- M2 · Claude yorumu (yalnız düğmeye basınca, o föy için) ---------- */
@@ -322,7 +347,7 @@ if(typeof mbBuild==='function'){const _b=mbBuild;mbBuild=function(){const r=_b.a
 try{yzNav()}catch(e){}
 if(typeof mbGo==='function'){const _g=mbGo;mbGo=function(t){if(t==='yz'){yzOpen();return}return _g.apply(this,arguments)}}
 if(typeof mbOpen==='function'){const _o=mbOpen;mbOpen=function(k){if(k==='yz'){yzOpen();return}return _o.apply(this,arguments)}}
-if(typeof msRefresh==='function'){const _r=msRefresh;msRefresh=function(){const x=_r.apply(this,arguments);try{if((typeof MB!=='undefined'&&MB.ov==='yz')||S.screen==='yz'){YZ.cache=null;yzRefresh()}}catch(e){}return x}}
+if(typeof msRefresh==='function'){const _r=msRefresh;msRefresh=function(){const x=_r.apply(this,arguments);try{if(((typeof MB!=='undefined'&&MB.ov==='yz')||S.screen==='yz')&&(!YZ.cache||YZ.cache.key!==yzKey())&&!YZ.job)yzRefresh()}catch(e){}return x}}
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-yz]');if(!b)return;if(!b.closest('#mbOv')&&!b.closest('#msSheet')&&!b.closest('#yzScreen'))return;e.preventDefault();e.stopPropagation();const a=b.dataset.yz;
   if(a==='tab'){YZ.tab=b.dataset.k;yzRefresh();const h=yzHost();if(h)h.sc.scrollTop=0;return}
@@ -411,6 +436,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 :root[data-ui="desk"] #msSheet .ms-sh{max-width:620px;border-radius:22px;border:1.5px solid #00E5A066;max-height:80vh}
 .bottomnav .bn.yz-bn .bn-ic{color:#22D3EE;text-shadow:0 0 8px rgba(34,211,238,.7)}
 .bottomnav .bn.yz-bn[aria-pressed="true"]{box-shadow:inset 3px 0 0 #22D3EE}
+:is(#mbOv,#yzScreen) .yz-prog{display:flex;flex-direction:column;gap:6px;margin:4px 2px 12px}
+:is(#mbOv,#yzScreen) .yz-prog span{display:block;height:6px;border-radius:6px;background:#141C1A;overflow:hidden}
+:is(#mbOv,#yzScreen) .yz-prog b{display:block;height:100%;background:linear-gradient(90deg,#A78BFA,#22D3EE);box-shadow:0 0 10px #22D3EE;transition:width .2s}
+:is(#mbOv,#yzScreen) .yz-prog small{color:#8FA39A;font-size:12.5px}:is(#mbOv,#yzScreen) .yz-prog em{font-style:normal;color:#F5B84B;font-size:12px}
 @keyframes yzUp{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){:is(#mbOv,#yzScreen) .yz-wrap *,#mbNav .yz-nb *{animation:none!important;transition:none!important}}`;document.head.appendChild(st)})();
+if(typeof touch==='function'){const _t=touch;touch=function(){YZ.rev=(YZ.rev||0)+1;return _t.apply(this,arguments)}}
 /* @@MOBYZ bitir */
