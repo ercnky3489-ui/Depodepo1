@@ -1,0 +1,21 @@
+/* Bildirimler ve Portföy özeti pencereleri kaldırıldı: tuşlar görünmez, pencere açılmaz, veri değişmez. node bildirimsiz.test.js <app.html> */
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
+const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{fail++;console.log('  ✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,600):''))}};
+const html='<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
+(async()=>{const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));const U='http://127.0.0.1:'+srv.address().port+'/';
+  const b=await chromium.launch();const errs=[];const p=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();p.on('pageerror',e=>errs.push(e.message));
+  await p.route(/cdn\.jsdelivr\.net|fonts\.googleapis|fonts\.gstatic|cdnjs/,r=>r.abort());
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');sessionStorage.setItem('ia-ku','1')});await p.goto(U);await p.waitForTimeout(1500);
+  await p.evaluate(async()=>{await Store.savePortfolio('pB',{name:'Kurgu B',importedAt:'2026-11-01T10:00:00Z',count:2},['A KURGU','B KURGU'].map((ad,i)=>({i,ad,kimlik:'1000000000'+i,sirket:false,m:'D-'+i,toplam:'100',kef:[],x:{}})))});
+  await p.reload();await p.waitForTimeout(2500);await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
+  await p.evaluate(async()=>{await openPortfolio('pB');showScreen('dosyalar')});await p.waitForTimeout(500);
+  let r=await p.evaluate(()=>['#btnBell','#mNotif','#mStats'].map(s=>{const e=document.querySelector(s);return e?getComputedStyle(e).display:'yok'}));
+  ok(r.every(x=>x==='none'||x==='yok'),'Zil tuşu, menüdeki Bildirimler ve Özet panosu görünmüyor',r);
+  await p.evaluate(()=>{openNotifs();openStats();document.getElementById('btnBell')&&document.getElementById('btnBell').click()});await p.waitForTimeout(400);
+  r=await p.evaluate(()=>[...document.querySelectorAll('.modal-bg')].map(x=>x.textContent.slice(0,60)));
+  ok(!r.some(t=>/Bildirimler|Portföy özeti/.test(t)),'Bildirimler ve Portföy özeti pencereleri açılmıyor',r);
+  showA=await p.evaluate(()=>{showScreen('ana');const e=document.querySelector('[data-ana-act="bell"]');return e?getComputedStyle(e).display:'yok'});
+  ok(showA==='none'||showA==='yok','Ana paneldeki zil görünmüyor',showA);
+  ok(!errs.length,'Sayfa hatası yok',errs);
+  await b.close();srv.close();console.log(`\n${pass} geçti, ${fail} kaldı`);process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(1)});
+var showA;

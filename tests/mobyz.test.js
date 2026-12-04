@@ -29,7 +29,7 @@ let U;
   await p.tap('#mbNav [data-mb-go="yz"]');await p.waitForTimeout(500);
   r=await p.evaluate(()=>({ov:MB.ov,pr:document.querySelector('#mbNav [data-mb-go="yz"]').getAttribute('aria-pressed'),tabs:[...document.querySelectorAll('#mbOv .yz-tabs button')].map(x=>x.dataset.k),kpi:!!document.querySelector('#mbOv .kpi,#mbOv .apn'),sw:document.documentElement.scrollWidth,vw:innerWidth,
     cards:[...document.querySelectorAll('#mbOv .yz-cd')].map(x=>x.textContent.replace(/\s+/g,' ').slice(0,260))}));
-  ok(r.ov==='yz'&&r.pr==='true'&&r.tabs.join()==='anom,capraz,sicak,tahsil,kacan'&&!r.kpi&&r.sw<=r.vw,'YZ ekranı: 5 alt sekme, Pano kutuları yok, yatay taşma yok',r);
+  ok(r.ov==='yz'&&r.pr==='true'&&r.tabs.join()==='anom,capraz,sicak,tahsil,kacan,levha,hisse,sermaye,mlevha'&&!r.kpi&&r.sw<=r.vw,'YZ ekranı: 9 alt sekme, Pano kutuları yok, yatay taşma yok',r);
   ok(r.cards.some(c=>/KURGU BORÇLU/.test(c)&&/YÜKSEK/.test(c)&&/ayrıldı|Payını devretti/.test(c)),'Anomali: takipten sonra ortaklıktan ayrılma (UYAP) ve pay devri (gazete) yakalanıyor',r.cards);
   await p.screenshot({path:'_yz_anom.png'});
   await p.tap('#mbOv .yz-tabs [data-k="capraz"]');await p.waitForTimeout(300);
