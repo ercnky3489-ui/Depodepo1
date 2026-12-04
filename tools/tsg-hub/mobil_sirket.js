@@ -9,8 +9,7 @@ function mkPickerHTML(pfs,st){const act=mbActivePid();const ist=pfs.filter(p=>mb
   const C=[];if(ist.length)C.push({k:'iv',pid:ist[0].pid,n:ist.reduce((a,p)=>a+cnt(p),0),l:0,on:mbIsIst(act)});
   if(bir.length)C.push({k:'bv',pid:bPid,n:bir.reduce((a,p)=>a+cnt(p),0),l:bir.length,on:!mbIsIst(act)&&bir.some(p=>p.pid===act)});
   if(!C.length)return '';
-  return `<section class="mb-pick mk-pick" aria-label="Şirket seçimi"><div class="mb-sec-h"><h2>Şirket</h2><button type="button" class="mb-lnk" data-mb-x="acilis">Tüm portföyler</button></div>
-  <div class="mb-pick-r mk-r" role="radiogroup">${C.map(x=>{const o=MK_CO[x.k];return `<button type="button" role="radio" aria-checked="${x.on}" class="mb-pk mk-k${x.on?' on':''}${x.k==='iv'?' ist':''}" data-mb-pf="${esc(x.pid)}" style="--c:${o.c}">
+  return `<section class="mb-pick mk-pick" aria-label="Şirket seçimi"><div class="mb-pick-r mk-r" role="radiogroup">${C.map(x=>{const o=MK_CO[x.k];return `<button type="button" role="radio" aria-checked="${x.on}" class="mb-pk mk-k${x.on?' on':''}${x.k==='iv'?' ist':''}" data-mb-pf="${esc(x.pid)}" style="--c:${o.c}">
     <span class="mk-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="44"/><circle class="f" cx="50" cy="50" r="44"/></svg><b>✓</b></span>
     <b class="mk-i">${o.i}</b><b class="mk-n">${o.n}</b><small class="mk-d">${x.n?x.n.toLocaleString('tr-TR')+' dosya':''}${x.l>1?' · '+x.l+' liste':''}</small>${x.on?'<span class="mb-pk-on mk-on">SEÇİLİ</span>':''}</button>`}).join('')}</div></section>`}
 if(typeof mbPickerHTML==='function'){const _p=mbPickerHTML;mbPickerHTML=function(pfs,st){try{if(mbIsMob()){const h=mkPickerHTML(pfs||[],st);if(h)return h}}catch(e){console.warn('mk',e)}return _p.apply(this,arguments)}}

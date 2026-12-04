@@ -12,8 +12,9 @@ const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(
   console.log('— Telefon');let {ctx,p}=await go({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   let r=await p.evaluate(async()=>{await openPortfolio('pA');HX.bpf={name:'İstanbul Varlık · HANSOFT',alacakli:'İstanbul Varlık',count:635};MB.pfChoice='pA';mbOpen('home');
     const ks=[...document.querySelectorAll('#mbOv .mk-k')];return {n:ks.length,names:ks.map(x=>x.querySelector('.mk-n').textContent),d:ks.map(x=>x.querySelector('.mk-d').textContent),on:ks.filter(x=>x.classList.contains('on')).map(x=>x.querySelector('.mk-n').textContent),
-      pf:ks.map(x=>x.dataset.mbPf),txt:document.querySelector('#mbOv .mk-pick').textContent,h:Math.min(...ks.map(x=>x.getBoundingClientRect().height)),sw:document.documentElement.scrollWidth}});
+      pf:ks.map(x=>x.dataset.mbPf),hdr:!!document.querySelector('#mbOv .mk-pick .mb-sec-h,#mbOv .mk-pick [data-mb-x="acilis"]'),txt:document.querySelector('#mbOv .mk-pick').textContent,h:Math.min(...ks.map(x=>x.getBoundingClientRect().height)),sw:document.documentElement.scrollWidth}});
   ok(r.n===2&&r.names.join('|')==='İstanbul Varlık|Birikim Varlık','Ana Sayfa’da iki şirket kutusu: İstanbul Varlık · Birikim Varlık',r);
+  ok(!r.hdr&&!/Tüm portföyler/.test(r.txt),'“Şirket · Tüm portföyler” başlığı yok',r.txt);
   ok(!/DOSYA ADI/.test(r.txt),'Excel dosya adları görünmüyor',r.txt);
   ok(r.d[0]==='635 dosya'&&r.d[1]==='7 dosya · 2 liste','Dosya sayıları: İstanbul 635, Birikim iki listenin toplamı',r.d);
   ok(r.on.join()==='Birikim Varlık'&&r.pf[1]==='pA','Birikim seçiliyken Birikim kutusu SEÇİLİ ve açık listeyi açıyor',r);
