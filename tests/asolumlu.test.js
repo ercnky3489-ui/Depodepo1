@@ -1,0 +1,34 @@
+/* Aşamalar › E-Vergi levhası: yalnız olumlu (levhası olan) sayılır/listelenir; levhada terk ve kayıt yok görünmez. Diğer kaynaklar değişmez. Föy istihbaratında görünmeye devam eder. Kurgusal. node asolumlu.test.js <app.html> */
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
+const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{fail++;console.log('  ✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,700):''))}};
+(async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
+  const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
+  const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.route(/cdn\.jsdelivr\.net|fonts\.|cdnjs/,r=>r.abort());await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');sessionStorage.setItem('ia-ku','1')});
+  await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
+  await p.evaluate(async()=>{await Store.savePortfolio('pO',{name:'O',importedAt:'2026-11-01T10:00:00Z',count:2},['VAR KURGU','TERK KURGU'].map((ad,i)=>({i,ad,kimlik:'1000000000'+i,sirket:false,m:'',kef:[],x:{},toplam:1})))});
+  await p.reload();await p.waitForTimeout(2500);await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
+  await p.evaluate(async()=>{await openPortfolio('pO');
+    const A=getR(0);A._fresh=false;A.durum='devam';const a=A.persons[0];a.src.gib={s:'var',n:'Faaliyet: FAAL',t:Date.now()};a.gibData={vkn:'1111111111',vd:'KURGU VD',durum:'FAAL'};
+    a.levhalar=[{vd:'KURGU VD',faaliyet:'İNŞAAT',yillar:[{yil:'2024',matrah:'500.000,00'}]}];a.src.levha={s:'var',n:'Levha var',t:Date.now()};
+    a.sgkYet=[{unvan:'AKTİF KURGU LTD',tur:'Yetkili',durum:'Aktif',giris:'2020'},{unvan:'ESKİ KURGU LTD',tur:'Yetkili',durum:'Terk',giris:'2010'}];a.src.sgkyet={s:'var',n:'2 kayıt',t:Date.now()};
+    S.research.set(0,A);
+    const B=getR(1);B._fresh=false;B.durum='devam';const t=B.persons[0];t.src.gib={s:'var',n:'Faaliyet: TERK',t:Date.now()};t.gibData={vkn:'2222222222',vd:'KURGU VD',durum:'TERK'};
+    t.src.levha={s:'terk',n:'Re’sen terk',t:Date.now()};t.src.sgkyet={s:'yok',n:'Kayıt yok',t:Date.now()};t.src.mersis={s:'yok',n:'Kayıt yok',t:Date.now()};S.research.set(1,B);
+    S.asDur='devam';showScreen('asama')});await p.waitForTimeout(700);
+  const med=()=>p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#asamaScreen .as-med')].map(x=>[x.dataset.as,x.querySelector('.as-mc').textContent+'|'+(x.querySelector('small')||{}).textContent])));
+  let r=await med();
+  ok(r.faal.startsWith('1|'),'GİB faal madalyonu değişmedi',r);
+  ok(r.lv.startsWith('1|')&&r.lv.endsWith('1 dosya'),'E-Vergi levhası madalyonu: yalnız levhası olan; “Re’sen terk” sayılmıyor',r);
+  ok(r.yt.startsWith('2|'),'SGK yetkili madalyonu değişmedi (yalnız levhaya uygulandı)',r);
+  const tbl=async k=>{await p.evaluate(k=>{S.asK=k;renderAsama()},k);await p.waitForTimeout(300);return p.evaluate(()=>document.querySelector('#asamaScreen').innerText)};
+  let t=await tbl('lv');ok(/VAR KURGU/.test(t)&&!/TERK KURGU/.test(t)&&!/terk/i.test(t.replace(/Terk(?=\s*\d|\s*$)/,'')),'Levha tablosunda terk satırı yok',t.slice(0,400));
+  t=await tbl('yt');ok(/AKTİF KURGU/.test(t)&&/ESKİ KURGU/.test(t),'SGK yetkili tablosu değişmedi',t.slice(0,600));
+  r=await med();ok(/şirket bakıldı/.test(r.ts),'Ticaret Sicil Gazetesi madalyonu değişmedi',r);
+  /* föy istihbaratında görünmeye devam */
+  r=await p.evaluate(()=>{showScreen('dosyalar');select(1);S.tab='kisi';const R=cur();S.pTabs=S.pTabs||{};S.pTabs[R.persons[0].id]='ist';renderCard(true);return document.getElementById('cardPane').innerText});
+  ok(/terk/i.test(r)&&/Kayıt yok|Yok/.test(r),'Föy istihbaratında terk ve kayıt yok sonuçları görünmeye devam ediyor',r.slice(0,300));
+  r=await p.evaluate(()=>{const R=getR(1);return [R.persons[0].src.levha.s,R.persons[0].src.sgkyet.s,R.persons[0].src.gib.n]});
+  ok(r[0]==='terk'&&r[1]==='yok'&&/TERK/.test(r[2]),'Kayıtlar değişmedi',r);
+  ok(!errs.length,'Sayfa hatası yok',errs);
+  console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});
