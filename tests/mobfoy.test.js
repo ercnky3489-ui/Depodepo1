@@ -143,8 +143,22 @@ let U;
     /* alt menü ve ana sayfa */
     r=await p.evaluate(()=>{mbOpen('home');return {tabs:[...document.querySelectorAll('#mbNav .mb-nl')].map(x=>x.textContent),secs:[...document.querySelectorAll('#mbOv > *')].map(x=>x.className)}});
     ok(r.tabs.join('|')==='Ana Sayfa|Föyler|Saha|Pano','Mobil alt menüde Ofis yok',r.tabs);
-    ok(r.secs.length===2&&/mb-top/.test(r.secs[0])&&/mb-pick/.test(r.secs[1]),'Ana Sayfa yalnız üst bant + portföy seçimi',r.secs);
-    await p.evaluate(()=>mbClose());
+    ok(r.secs.length===3&&/mb-top/.test(r.secs[0])&&/mb-pick/.test(r.secs[1])&&/mf-st-row/.test(r.secs[2]),'Ana Sayfa: üst bant + portföy seçimi + bugünün hikâyeleri',r.secs);
+    r=await p.evaluate(()=>{const b=document.querySelector('#mbOv .mf-sto[data-mfst="pM"]');return b&&{on:b.classList.contains('on'),n:+(b.querySelector('em')||{}).textContent}});
+    ok(r&&r.on&&r.n>=5,'Açık portföyün hikâye halkası bugünkü işlem sayısıyla parlıyor',r);
+    if(dev.startsWith('iPhone'))await p.screenshot({path:'_mf_home.png'});
+    await p.tap('#mbOv .mf-sto[data-mfst="pM"]');await p.waitForTimeout(300);
+    if(dev.startsWith('iPhone'))await p.screenshot({path:'_mf_story.png'});
+    r=await p.evaluate(()=>({vis:document.getElementById('mfStory').checkVisibility(),t:document.querySelector('#mfStory .mf-sl').textContent.replace(/\s+/g,' '),bars:document.querySelectorAll('#mfStory .mf-sl-bars i').length}));
+    ok(r.vis&&/işlem · \d+ föy/.test(r.t)&&/Durum/.test(r.t)&&r.bars>=3,'Hikâye: bugünün özeti (işlem, föy, türler) ve ilerleme çubukları',r);
+    await p.mouse.click(350,400);await p.waitForTimeout(250);
+    r=await p.evaluate(()=>({h:document.querySelector('#mfStory h3').textContent,li:document.querySelectorAll('#mfStory .mf-sl-l li').length,go:!!document.querySelector('#mfStory [data-mfsg]')}));
+    ok(r.li>=1&&r.go&&/KURGU/.test(r.h),'Sonraki slayt: föy föy bugün yapılanlar + “Föyü aç”',r);
+    const gi=await p.evaluate(()=>+document.querySelector('#mfStory [data-mfsg]').dataset.mfsg);
+    await p.click('#mfStory [data-mfsg]');await p.waitForTimeout(700);
+    r=await p.evaluate(()=>({st:document.getElementById('mfStory').hidden,open:MF.open,i:MF.i}));
+    ok(r.st&&r.open&&r.i===gi,'Hikâyeden föye dokununca akıllı föy açılıyor',r);
+    await p.evaluate(()=>{mfClose();mbClose()});
     if(dev.startsWith('iPhone')){await p.evaluate(()=>{mfOpen(0)});await p.waitForTimeout(400);await p.screenshot({path:'_mobfoy_iphone.png'});await p.evaluate(()=>{document.querySelector('#mfOv .mf-body').scrollTop=520});await p.waitForTimeout(200);await p.screenshot({path:'_mobfoy_iphone2.png'});
       await p.evaluate(()=>mfSec('kisi'));await p.waitForTimeout(400);await p.screenshot({path:'_mobfoy_iphone3.png'});await p.evaluate(()=>mfSecClose(true))}
     await ctx.close()}

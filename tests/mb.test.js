@@ -16,7 +16,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
   await p.evaluate(async()=>{await openPortfolio('pA');showScreen('dosyalar');[0,1,2].forEach(i=>{const R=getR(i);R._fresh=false;R.durum=i<2?'hacze':'devam';R.persons[0].adres=i===0?'Kurgu Mah. 1 Sk.':'';R.persons[0].telefonlar=i===0?[{id:'t',tel:'05001112233',def:true}]:[];if(i===0){R.persons[0].src.gib={s:'var',n:''};R.persons[0].gibData={vkn:'1',vd:'X',durum:'FAAL'}}R.updatedAt=new Date().toISOString();S.research.set(i,R)})});
   await p.click('[data-mb-go="home"]');await p.waitForTimeout(500);
   r=await p.evaluate(()=>({ov:MB.ov,kids:[...document.querySelectorAll('#mbOv > *')].map(x=>x.className),brand:document.querySelector('#mbOv .mb-wm').textContent,svg:!!document.querySelector('#mbOv svg.mb-logo'),pressed:document.querySelector('[data-mb-go="home"]').getAttribute('aria-pressed')}));
-  ok(r.ov==='home'&&r.pressed==='true'&&r.kids.length===2&&/mb-pick/.test(r.kids[1]),'Ana Sayfa: yalnız üst bant + portföy seçimi; sekme seçili',r);
+  ok(r.ov==='home'&&r.pressed==='true'&&r.kids.length<=3&&/mb-pick/.test(r.kids[1]),'Ana Sayfa: yalnız üst bant + portföy seçimi; sekme seçili',r);
   ok(r.brand==='İcraSaha'&&r.svg,'Ana Sayfa üst bandında terazi logosu ve İcraSaha adı',r);
   r=await p.evaluate(()=>{const f=[...document.querySelectorAll('#mbOv > section')][0];return {cls:f&&f.className,on:[...document.querySelectorAll('#mbOv .mb-pk.on')].map(x=>x.textContent.replace(/\s+/g,' ').trim())}});
   ok(r.cls==='mb-pick'&&r.on.length===1&&/Kurgu A/.test(r.on[0])&&/SEÇİLİ/.test(r.on[0]),'Portföy seçici ana sayfanın en üstünde; açık portföy “SEÇİLİ”',r);
@@ -85,7 +85,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
   await p.click('#mbLH [data-mbl="durum"][data-v="hacze"]');await p.waitForTimeout(300);ok(await p.evaluate(()=>S.fDurum==='hacze'&&S.filtered.length===2&&document.querySelector('#mbLH [data-v="hacze"]').classList.contains('on')),'Durum çipi listeyi filtreliyor');
   await p.click('#mbLH [data-mbl="filtre"]');await p.waitForTimeout(300);ok(await p.evaluate(()=>getComputedStyle(document.getElementById('facc')).display!=='none'&&!!document.getElementById('fTur').offsetParent),'“⚙ Filtre” filtre ve görünümler panelini açıyor');
   await p.click('#mbLH [data-mbl="durum"][data-v="all"]');await p.waitForTimeout(200);
-  await p.click('[data-mb-go="home"]');await p.waitForTimeout(300);r=await p.evaluate(()=>({ov:MB.ov,a:!!document.querySelector('#mbOv [data-mb-x="acilis"]'),t:!!document.querySelector('#mbOv .mb-tiles'),k:[...document.querySelectorAll('#mbOv > *')].map(x=>x.className)}));ok(r.ov==='home'&&!r.t&&r.k.join()==='mb-top,mb-pick','Ana Sayfa’da hızlı erişim kutuları yok (yalnız portföy seçimi)',r);
+  await p.click('[data-mb-go="home"]');await p.waitForTimeout(300);r=await p.evaluate(()=>({ov:MB.ov,a:!!document.querySelector('#mbOv [data-mb-x="acilis"]'),t:!!document.querySelector('#mbOv .mb-tiles'),k:[...document.querySelectorAll('#mbOv > *')].map(x=>x.className)}));ok(r.ov==='home'&&!r.t&&/^mb-top,mb-pick(,mf-st-row)?$/.test(r.k.join()),'Ana Sayfa’da hızlı erişim kutuları yok (yalnız portföy seçimi)',r);
   /* masaüstü değişmedi */
   const d=await b.newPage({viewport:{width:1300,height:900}});d.on('pageerror',e=>errs.push(e.message));await d.route(/cdn\.jsdelivr\.net|fonts\.googleapis/,r=>r.abort());
   await d.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');window.claude={use:async()=>null}});await d.goto(U);await d.waitForTimeout(2500);
