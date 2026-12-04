@@ -23,7 +23,8 @@ let U;
   const b=await chromium.launch();const errs=[];
   console.log('— iPhone 13');const {ctx,p}=await setup(b,devices['iPhone 13'],errs);
   const snap=()=>p.evaluate(()=>JSON.stringify([0,1,2].map(i=>{const R=S.research.get(i);return R&&{p:R.persons,c:R.companies,l:R.log,d:R.durum,g:R.degerlendirme}}),(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===2&&v.s===''&&v.n===''?undefined:v));const before=await snap();
-  let r=await p.evaluate(()=>({tabs:[...document.querySelectorAll('#mbNav [data-mb-go]')].map(x=>x.querySelector('.mb-nl').textContent),pano:!!document.querySelector('#mbNav [data-mb-go="pano"]'),wave:!!document.querySelector('#mbNav [data-mb-go="yz"] .yz-wave')}));
+  let r=await p.evaluate(()=>({tabs:[...document.querySelectorAll('#mbNav [data-mb-go]')].map(x=>x.querySelector('.mb-nl').textContent),pano:!!document.querySelector('#mbNav [data-mb-go="pano"]'),wave:!!document.querySelector('#mbNav [data-mb-go="yz"] .yz-wave'),yzW:Math.round(document.querySelector('#mbNav .yz-ic').getBoundingClientRect().width),sahaFab:!!document.querySelector('#mbNav [data-mb-go="saha"] .mb-fab'),sahaW:Math.round(document.querySelector('#mbNav [data-mb-go="saha"] svg').getBoundingClientRect().width),sahaBg:getComputedStyle(document.querySelector('#mbNav [data-mb-go="saha"]')).backgroundColor}));
+  ok(r.yzW>=56&&!r.sahaFab&&r.sahaW<=26,'YZ tuşu büyük ve ortada; Saha diğerleri gibi küçük ve renksiz',r);
   ok(r.tabs.join('|')==='Ana Sayfa|Föyler|YZ|Saha|Sicil'&&!r.pano&&r.wave,'Alt menüde Pano yerine dalga logolu YZ sekmesi',r);
   await p.tap('#mbNav [data-mb-go="yz"]');await p.waitForTimeout(500);
   r=await p.evaluate(()=>({ov:MB.ov,pr:document.querySelector('#mbNav [data-mb-go="yz"]').getAttribute('aria-pressed'),tabs:[...document.querySelectorAll('#mbOv .yz-tabs button')].map(x=>x.dataset.k),kpi:!!document.querySelector('#mbOv .kpi,#mbOv .apn'),sw:document.documentElement.scrollWidth,vw:innerWidth,
