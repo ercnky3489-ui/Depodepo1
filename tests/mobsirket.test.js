@@ -1,0 +1,30 @@
+/* Mobil Ana Sayfa şirket seçimi (K1): İstanbul Varlık / Birikim Varlık; Excel adları görünmez; masaüstü değişmez. Kurgusal veri. node mobsirket.test.js <app.html> */
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
+const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{fail++;console.log('  ✗ '+m+(x!==undefined?' → '+JSON.stringify(x).slice(0,600):''))}};
+(async()=>{const html='<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
+  const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));const U='http://127.0.0.1:'+srv.address().port+'/';
+  const b=await chromium.launch();const errs=[];
+  const go=async vp=>{const ctx=await b.newContext(vp);const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.route(/cdn\.jsdelivr\.net|fonts\.googleapis|fonts\.gstatic/,r=>r.abort());
+    await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');window.claude={use:async()=>null}});await p.goto(U);await p.waitForTimeout(1500);
+    await p.evaluate(async()=>{const mk=n=>Array.from({length:n},(_,i)=>({i,ad:'KURGU '+i,kimlik:'1000000000'+i,sirket:false,m:'',kef:[],x:{}}));
+      await Store.savePortfolio('pA',{name:'DOSYA ADI A-04 16.09.2026',importedAt:'2026-11-01T10:00:00Z',count:4},mk(4));await Store.savePortfolio('pB',{name:'DOSYA ADI B-05',importedAt:'2026-11-05T10:00:00Z',count:3},mk(3))});
+    await p.reload();await p.waitForTimeout(2500);await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));return {ctx,p}};
+  console.log('— Telefon');let {ctx,p}=await go({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  let r=await p.evaluate(async()=>{await openPortfolio('pA');HX.bpf={name:'İstanbul Varlık · HANSOFT',alacakli:'İstanbul Varlık',count:635};MB.pfChoice='pA';mbOpen('home');
+    const ks=[...document.querySelectorAll('#mbOv .mk-k')];return {n:ks.length,names:ks.map(x=>x.querySelector('.mk-n').textContent),d:ks.map(x=>x.querySelector('.mk-d').textContent),on:ks.filter(x=>x.classList.contains('on')).map(x=>x.querySelector('.mk-n').textContent),
+      pf:ks.map(x=>x.dataset.mbPf),txt:document.querySelector('#mbOv .mk-pick').textContent,h:Math.min(...ks.map(x=>x.getBoundingClientRect().height)),sw:document.documentElement.scrollWidth}});
+  ok(r.n===2&&r.names.join('|')==='İstanbul Varlık|Birikim Varlık','Ana Sayfa’da iki şirket kutusu: İstanbul Varlık · Birikim Varlık',r);
+  ok(!/DOSYA ADI/.test(r.txt),'Excel dosya adları görünmüyor',r.txt);
+  ok(r.d[0]==='635 dosya'&&r.d[1]==='7 dosya · 2 liste','Dosya sayıları: İstanbul 635, Birikim iki listenin toplamı',r.d);
+  ok(r.on.join()==='Birikim Varlık'&&r.pf[1]==='pA','Birikim seçiliyken Birikim kutusu SEÇİLİ ve açık listeyi açıyor',r);
+  ok(r.h>=150&&r.sw<=390,'Büyük kutular, yatay taşma yok',r);
+  await p.waitForTimeout(900);await p.screenshot({path:'_mk_home.png'});
+  r=await p.evaluate(()=>[...document.querySelectorAll('#mbOv .mf-sto small')].map(x=>x.textContent));ok(r.length&&r.every(t=>/^(İstanbul|Birikim) Varlık/.test(t)),'Bugün hikâyelerinde de Excel adı yok, şirket adı var',r);
+  r=await p.evaluate(async()=>{const calls=[];const bak=mbPickPf;window.mbPickPf=async pid=>calls.push(pid);document.querySelector('#mbOv .mk-k.ist').click();await new Promise(r=>setTimeout(r,50));window.mbPickPf=bak;return calls});
+  ok(r.join()===String(await p.evaluate(()=>HX_BPID)),'İstanbul kutusuna dokununca İstanbul portföyü seçiliyor',r);
+  await ctx.close();
+  console.log('— Masaüstü');({ctx,p}=await go({viewport:{width:1400,height:900}}));
+  r=await p.evaluate(()=>({ui:document.documentElement.dataset.ui,h:mbPickerHTML(pccPortfolios(),{})}));
+  ok(r.ui!=='mob'&&!/mk-k/.test(r.h),'Masaüstü: eski seçici aynen',r.ui);
+  ok(!errs.length,'Sayfa hatası yok',errs.slice(0,3));
+  await ctx.close();await b.close();srv.close();console.log(`\n${pass} geçti, ${fail} kaldı`);process.exit(fail?1:0)})();

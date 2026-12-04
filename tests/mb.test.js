@@ -19,7 +19,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
   ok(r.ov==='home'&&r.pressed==='true'&&r.kids.length<=4&&/mb-pick/.test(r.kids[1]),'Ana Sayfa: yalnız üst bant + portföy seçimi; sekme seçili',r);
   ok(r.brand==='İcraSaha'&&r.svg,'Ana Sayfa üst bandında terazi logosu ve İcraSaha adı',r);
   r=await p.evaluate(()=>{const f=[...document.querySelectorAll('#mbOv > section')][0];return {cls:f&&f.className,on:[...document.querySelectorAll('#mbOv .mb-pk.on')].map(x=>x.textContent.replace(/\s+/g,' ').trim())}});
-  ok(r.cls==='mb-pick'&&r.on.length===1&&/Kurgu A/.test(r.on[0])&&/SEÇİLİ/.test(r.on[0]),'Portföy seçici ana sayfanın en üstünde; açık portföy “SEÇİLİ”',r);
+  ok(/mb-pick/.test(r.cls)&&r.on.length===1&&/Birikim Varlık/.test(r.on[0])&&!/Kurgu A/.test(r.on[0])&&/SEÇİLİ/.test(r.on[0]),'Şirket seçici ana sayfanın en üstünde; açık şirket “SEÇİLİ”, Excel adı görünmüyor',r);
   r=await p.evaluate(async()=>{const bak=[HX.bpf,window.hxSetMode,window.hxOpenEmbed,HX.on,HX.ready,HX.data];const calls=[];HX.bpf={name:'İstanbul Varlık · HANSOFT',alacakli:'İstanbul Varlık',count:5};
     window.hxSetMode=(on,save)=>{calls.push(['mode',on,save]);HX.on=on;document.body.classList.toggle('hx-on',on)};window.hxOpenEmbed=async scr=>{calls.push(['embed',scr]);showScreen(scr)};HX.ready=true;HX.data=Object.assign({},HX.data,{hx_debtors:[{}]});
     mbOpen('home');const first=document.querySelector('#mbOv .mb-pk');const fi=first&&first.textContent;const ok1=await mbEnsureIst();await new Promise(r=>setTimeout(r,600));const stay=MB.ov;const act=mbActivePid();const onTxt=(document.querySelector('#mbOv .mb-pk.on')||{}).textContent||'';const rr=document.querySelector('#mbOv .mb-pick-r');const fit=rr.scrollWidth<=rr.clientWidth+1;

@@ -315,11 +315,13 @@ function mfStoryData(){const t0=mfToday0();const P=new Map();let pfs=[];try{pfs=
   if(S.pid){if(!P.has(S.pid))P.set(S.pid,{pid:S.pid,name:(S.meta&&S.meta.name)||'Açık portföy',items:[]});const o=P.get(S.pid);
     (S.debtors||[]).forEach(d=>{const R=S.research.get(d.i);if(!R||R._fresh)return;(R.log||[]).forEach(l=>{if(l.t>=t0)o.items.push({t:l.t,i:d.i,ad:d.ad,m:l.m,who:l.who||'',c:mfStCat(l.m)})})});o.live=true}
   (MFS.hist||[]).forEach(x=>{if(x.t<t0)return;const o=P.get(x.pid);if(!o||o.live)return;o.items.push({t:x.t,i:x.i,ad:x.ad,m:x.w+(x.to?': '+x.to:''),who:'',c:mfStCat(x.w)})});
-  const L=[...P.values()];L.forEach(o=>o.items.sort((a,b)=>b.t-a.t));return L.sort((a,b)=>(b.pid===S.pid)-(a.pid===S.pid)||b.items.length-a.items.length)}
+  const L=[...P.values()];L.forEach(o=>o.items.sort((a,b)=>b.t-a.t));L.sort((a,b)=>(b.pid===S.pid)-(a.pid===S.pid)||b.items.length-a.items.length);
+  /* Excel dosya adları gösterilmez: şirket adı (İstanbul Varlık / Birikim Varlık); birden çok Birikim listesi sırayla numaralanır */
+  const isI=o=>o.hx||(typeof mbIsIst==='function'&&mbIsIst(o.pid));const nb=L.filter(o=>!isI(o)).length;let k=0;L.forEach(o=>{if(isI(o))o.name='İstanbul Varlık';else{k++;o.name='Birikim Varlık'+(nb>1?' '+k:'')}});return L}
 function mfStoriesHTML(){const L=mfStoryData();if(!L.length)return '';
-  const ab=s=>String(s||'?').replace(/[·\-].*$/,'').trim().split(/\s+/).map(w=>w[0]).slice(0,3).join('').toLocaleUpperCase('tr-TR');
+  const ab=s=>{const m=String(s||'?').match(/^(İstanbul|Birikim) Varlık( \d+)?$/);if(m)return (m[1]==='İstanbul'?'İV':'BV')+(m[2]?m[2].trim():'');return String(s||'?').replace(/[·\-].*$/,'').trim().split(/\s+/).map(w=>w[0]).slice(0,3).join('').toLocaleUpperCase('tr-TR')};
   return `<section class="mf-st-row" aria-label="Portföy hikâyeleri"><div class="mf-st-h"><b>Bugün</b><small>${new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long'})}${MFS.loading?' · yükleniyor…':''}</small></div>
-    <div class="mf-st-s">${L.map(o=>`<button type="button" class="mf-sto${o.items.length?' on':''}" data-mfst="${mfEsc(o.pid)}" aria-label="${mfEsc(o.name)} hikâyesi"><span class="mf-stc"><span>${mfEsc(ab(o.name))}</span></span><small>${mfEsc(String(o.name).split('·')[0].trim().slice(0,12))}</small>${o.items.length?`<em>${o.items.length}</em>`:''}</button>`).join('')}</div></section>`}
+    <div class="mf-st-s">${L.map(o=>`<button type="button" class="mf-sto${o.items.length?' on':''}" data-mfst="${mfEsc(o.pid)}" aria-label="${mfEsc(o.name)} hikâyesi"><span class="mf-stc"><span>${mfEsc(ab(o.name))}</span></span><small>${mfEsc(String(o.name).split('·')[0].trim().slice(0,17))}</small>${o.items.length?`<em>${o.items.length}</em>`:''}</button>`).join('')}</div></section>`}
 function mfStSlides(o){const by={};o.items.forEach(x=>{by[x.c]=(by[x.c]||0)+1});const fy=new Map();o.items.forEach(x=>{(fy.get(x.i)||fy.set(x.i,{i:x.i,ad:x.ad,L:[]}).get(x.i)).L.push(x)});
   const ppl={};o.items.forEach(x=>{if(x.who)ppl[x.who]=(ppl[x.who]||0)+1});
   const S0=[{k:'ozet',html:`<span class="mf-sl-k">Bugün</span><h3>${mfEsc(o.name)}</h3>${o.items.length?`<p class="mf-sl-big">${o.items.length}<small> işlem · ${fy.size} föy</small></p>
