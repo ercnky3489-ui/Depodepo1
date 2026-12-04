@@ -34,7 +34,7 @@ let U;
       sw:document.getElementById('mbOv').scrollWidth,vw:innerWidth,minH:Math.min(...[...document.querySelectorAll('#msHome .ms-day,#msHome .ms-q')].map(x=>x.getBoundingClientRect().height))}));
     ok(r.h&&r.days===7&&r.on==='Bugün','Ana Sayfa: “kim ne yaptı” bölümü ve 7 günlük şerit (bugün seçili)',r);
     ok(r.ppl.join(',')==='Aslı:2,Kerem:2','Kişi kartları: bugün kim kaç işlem yaptı',r.ppl);
-    r=await p.evaluate(()=>[...document.querySelectorAll('#msHome .ms-pc')].map(x=>[...x.querySelectorAll('.ms-br small')].map(y=>y.textContent).join('+')));ok(r.join(',')==='Durum+GİB,GİB+Levha','Kişi kartında işlem türleri (GİB, Levha, Durum) doğru sayılıyor',r);
+    {const k=await p.evaluate(()=>[...document.querySelectorAll('#msHome .ms-pc')].map(x=>[...x.querySelectorAll('.ms-br small')].map(y=>y.textContent).sort().join('+')));ok(k.join(',')==='Durum+GİB,GİB+Levha','Kişi kartında işlem türleri (GİB, Levha, Durum) doğru sayılıyor',k)}
     ok(r.qs.length===6&&r.qs.some(q=>/^Google bakılmadı=0$/.test(q))&&r.qs.some(q=>/^GİB bakılmadı=\d+$/.test(q)),'Bekleyen sorgu kuyrukları (6 tür)',r.qs);
     ok(r.feed===4,'Gün akışı: işlemler mesaj balonu olarak',r.feed);
     ok(r.sw<=r.vw&&r.minH>=44,'Yatay taşma yok, dokunma alanları ≥44px',r);
