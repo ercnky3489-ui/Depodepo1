@@ -142,7 +142,7 @@ let U;
     await p.evaluate(()=>mfClose());
     /* alt menü ve ana sayfa */
     r=await p.evaluate(()=>{mbOpen('home');return {tabs:[...document.querySelectorAll('#mbNav .mb-nl')].map(x=>x.textContent),secs:[...document.querySelectorAll('#mbOv > *')].map(x=>x.className)}});
-    ok(r.tabs.join('|')==='Ana Sayfa|Föyler|Saha|Pano|Sicil','Mobil alt menüde Ofis yok, yerine Sicil',r.tabs);
+    ok(r.tabs.join('|')==='Ana Sayfa|Föyler|Saha|YZ|Sicil','Mobil alt menüde Ofis yok, yerine Sicil; Pano yerine YZ',r.tabs);
     ok(r.secs.length===4&&/mb-top/.test(r.secs[0])&&/mb-pick/.test(r.secs[1])&&/mf-st-row/.test(r.secs[2])&&/ms-home/.test(r.secs[3]),'Ana Sayfa: üst bant + portföy seçimi + bugünün hikâyeleri + kim ne yaptı',r.secs);
     r=await p.evaluate(()=>{const b=document.querySelector('#mbOv .mf-sto[data-mfst="pM"]');return b&&{on:b.classList.contains('on'),n:+(b.querySelector('em')||{}).textContent}});
     ok(r&&r.on&&r.n>=5,'Açık portföyün hikâye halkası bugünkü işlem sayısıyla parlıyor',r);
