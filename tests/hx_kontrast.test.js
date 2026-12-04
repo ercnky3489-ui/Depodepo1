@@ -4,7 +4,7 @@ const H=__dirname;const APP=path.resolve(process.argv[2]);const FX=['Dosya Durum
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1000}});
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı');sessionStorage.setItem('ia-ku','1')});
   await p.addInitScript(()=>{window.__ioAuto={diger:true,yeni:true}});/* içe aktarma onay penceresi testte atlanır (eski davranış) */await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);await p.addScriptTag({path:path.join(H,'node_modules/xlsx/dist/xlsx.full.min.js')});
   await p.addStyleTag({content:'.toast{display:none!important}*{transition:none!important;animation:none!important}'});
   await p.evaluate(()=>{document.querySelectorAll('.modal-bg').forEach(x=>x.remove());hxSetMode(true)});await p.waitForFunction(()=>HX.ready===true,null,{timeout:20000});

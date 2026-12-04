@@ -4,7 +4,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>localStorage.setItem('ia-arastiran','Kurgu Ercan'));
+  await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');sessionStorage.setItem('ia-ku','1')});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
   await p.evaluate(async()=>{const row=(i,ad,tc)=>({i,ad,kimlik:tc,sirket:false,m:'D'+i,m2:'',gib:'',anapara:null,toplam:10,not:'',kef:[],x:{}});await Store.savePortfolio('pT',{name:'Kurgu Görev',importedAt:'2026-11-01T10:00:00Z',count:1},[row(0,'KURGU BİR','10000000146')]);
     const P=newPerson({ad:'KURGU BİR',kimlik:'10000000146',rol:'Borçlu'});P.src=emptySrc();P.gibData={vkn:P.kimlik,vd:'X',durum:'FAAL'};P.src.gib={s:'var',n:'FAAL'};await Store.saveResearch({pid:'pT',idx:0,durum:'devam',updatedAt:new Date().toISOString(),persons:[P],companies:[]});document.querySelectorAll('.modal-bg').forEach(x=>x.remove())});

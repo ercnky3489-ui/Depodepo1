@@ -9,7 +9,7 @@ const T1='11111111110',T2='22222222220',T3='33333333330',TK='44444444440',T9='99
   /* dış CDN’ler test ortamında kapalı: aynı sürümlerin yerel kopyaları */
   const LOC={'xlsx.full.min.js':'node_modules/xlsx/dist/xlsx.full.min.js','html2canvas.min.js':'node_modules/html2canvas/dist/html2canvas.min.js','jspdf.umd.min.js':'node_modules/jspdf/dist/jspdf.umd.min.js'};
   await ctx.route(/cdnjs\.cloudflare\.com/,route=>{const f=Object.keys(LOC).find(k=>route.request().url().endsWith(k));if(f)return route.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join(__dirname,LOC[f]))});return route.abort()});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı');sessionStorage.setItem('ia-ku','1')});
   const U='http://127.0.0.1:'+srv.address().port+'/';
   /* önce veri: üç portföy (Aşama 1 testindeki senaryo) */
   await p.goto(U);await p.waitForTimeout(1200);

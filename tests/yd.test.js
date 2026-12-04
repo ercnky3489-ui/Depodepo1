@@ -11,7 +11,7 @@ const APP=path.resolve(process.argv[2]||'../out53.html');let pass=0,fail=0;const
     list:async()=>({assets:[...M.keys()].map(id=>({id})),usage:{files:M.size}}),delete:async id=>({deleted:M.delete(id)})};
     const u0=window.claude.use;window.claude={use:async x=>x==='assets'?as:u0(x)};
     const f0=window.fetch.bind(window);window.fetch=async(u,o)=>{const m=String(u).match(/\/_blob\/([0-9a-f]{32})/);if(m){const a=M.get(m[1]);return a?new Response(a.t,{status:200,headers:{'content-type':a.type}}):new Response('',{status:404})}return f0(u,o)};
-    localStorage.setItem('ia-arastiran','Test')});
+    localStorage.setItem('ia-arastiran','Test');sessionStorage.setItem('ia-ku','1')});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
   await p.evaluate(async()=>{const row=(i,ad,k)=>({i,ad,kimlik:k,sirket:false,m:'',m2:'',gib:'',anapara:null,toplam:1000,not:'',kef:[],x:{}});
     await Store.savePortfolio('pA',{name:'Portföy A',importedAt:'2026-11-01T10:00:00Z',count:2},[row(0,'KURGU BİR','10000000146'),row(1,'KURGU İKİ','20000000002')]);

@@ -6,7 +6,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');const TH=path.join(__di
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const ctx=await b.newContext({viewport:{width:1400,height:950}});
   await ctx.route(/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\/(.*)/,r=>{let rel=r.request().url().match(/three@0\.160\.0\/(.*)/)[1];if(rel==='+esm')rel='build/three.module.js';rel=rel.replace(/\/\+esm$/,'');let body=fs.readFileSync(path.join(TH,rel),'utf8').replace(/from 'three'/g,"from 'https://cdn.jsdelivr.net/npm/three@0.160.0/+esm'");r.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body})});
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');window.claude={use:async()=>null}});
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');sessionStorage.setItem('ia-ku','1');window.claude={use:async()=>null}});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
   await p.evaluate(async()=>{const row=(i,ad,tc)=>({i,ad,kimlik:tc,sirket:false,m:'D'+i,m2:'',gib:'',anapara:null,toplam:100,not:'',kef:[],x:{}});
     await Store.savePortfolio('pO',{name:'Kurgu Ofis',importedAt:'2026-11-01T10:00:00Z',count:2},[row(0,'KURGU BİR','10000000146'),row(1,'KURGU İKİ','10000000210')]);

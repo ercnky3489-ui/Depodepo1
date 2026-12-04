@@ -4,7 +4,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:950}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');window.__calls=[];window.__samples=[];window.__pres=null;let H=null;
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');sessionStorage.setItem('ia-ku','1');window.__calls=[];window.__samples=[];window.__pres=null;let H=null;
     const other={peer:'p2',by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:{ad:'Kurgu Yakup',pid:'pA',i:0,dosya:'KURGU BİR'},updatedAt:Date.now()};
     const room={presence:async o=>{window.__pres=o;const me={peer:'p1',by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:o,updatedAt:Date.now()};if(H)H({peers:[me,other],joined:[],left:[],updated:[]})},onPeers:(h)=>{H=h;return()=>{}},peers:()=>[]};
     const mcp={callTool:async(s,t,i)=>{window.__calls.push({s,t,i});return {payload:{id:'m'+window.__calls.length}}}};

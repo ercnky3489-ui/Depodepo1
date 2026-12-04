@@ -8,7 +8,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
   await ctx.route(/cdnjs\.cloudflare\.com/,route=>{if(route.request().url().endsWith('xlsx.full.min.js'))return route.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(path.join(__dirname,'node_modules/xlsx/dist/xlsx.full.min.js'))});return route.abort()});
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
   if(DB)await p.addInitScript({path:path.join(__dirname,'fakedb.js')});
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı');window.AG_TEST={fail:{sgk:sessionStorage.getItem('agf-sgk')==='1'}}});
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı');sessionStorage.setItem('ia-ku','1');window.AG_TEST={fail:{sgk:sessionStorage.getItem('agf-sgk')==='1'}}});
   const U='http://127.0.0.1:'+srv.address().port+'/';await p.goto(U);await p.waitForTimeout(1500);
   /* kurgusal üç portföy: aynı borçlu (T1) üçünde de var */
   const T1='10000000146',T2='20000000002',T3='30000000003',T4='40000000004';

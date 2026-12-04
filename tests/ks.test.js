@@ -4,7 +4,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));const U='http://127.0.0.1:'+srv.address().port+'/';
   const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:1885,height:900}});p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');window.claude={use:async()=>null}});await p.goto(U);await p.waitForTimeout(1500);
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');sessionStorage.setItem('ia-ku','1');window.claude={use:async()=>null}});await p.goto(U);await p.waitForTimeout(1500);
   await p.evaluate(async()=>{await Store.savePortfolio('pA',{name:'A',importedAt:'2026-11-01T10:00:00Z',count:1},[{i:0,ad:'K',kimlik:'1',sirket:false,m:'',kef:[],x:{}}])});await p.reload();await p.waitForTimeout(2500);
   await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
   let r=await p.evaluate(()=>{const c=document.getElementById('ksCanvas');const g=c.getContext('2d');const px=(x,y)=>{const d=devicePixelRatio||1;return g.getImageData(0,Math.round(y*d),Math.round(x*d),1).data};let lit=0;for(let y=100;y<880;y+=4){const d=px(190,y);for(let i=0;i<d.length;i+=4)if(d[i+3]>40)lit++}

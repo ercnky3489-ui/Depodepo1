@@ -4,7 +4,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test');window.__toasts=[];const t0=window.toast;Object.defineProperty(window,'__hook',{value:1});});
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test');sessionStorage.setItem('ia-ku','1');window.__toasts=[];const t0=window.toast;Object.defineProperty(window,'__hook',{value:1});});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
   await p.evaluate(async()=>{const row=i=>({i,ad:'KURGU '+i,kimlik:'1000000000'+i,sirket:false,m:'',m2:'',gib:'',anapara:null,toplam:10,not:'',kef:[],x:{}});
     await Store.savePortfolio('pA',{name:'A',importedAt:'2026-11-01T10:00:00Z',count:4},[0,1,2,3].map(row));

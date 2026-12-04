@@ -5,7 +5,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı');sessionStorage.setItem('ia-ku','1')});
   const U='http://127.0.0.1:'+srv.address().port+'/';await p.goto(U);await p.waitForTimeout(1200);await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
   const neon=()=>p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--neon').trim().toLowerCase());
   console.log('\n1) Ayarlarda Tema seçeneği');

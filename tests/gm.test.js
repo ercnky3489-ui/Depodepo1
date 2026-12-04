@@ -8,7 +8,7 @@ const APP=path.resolve(process.argv[2]||'../out54.html');let pass=0,fail=0;const
   await p.addInitScript(()=>{const M=new Map();let n=0;window.__as=M;const as={upload:async(blob,o)=>{const id=(++n).toString(16).padStart(32,'0');M.set(id,{t:await blob.text(),type:o.type});return {id,url:'/_blob/'+id,sizeBytes:blob.size,contentType:o.type}},list:async()=>({assets:[],usage:{}}),delete:async id=>({deleted:M.delete(id)})};
     window.__calls=[];window.__fail=null;const mcp={callTool:async(s,t,i,o)=>{window.__calls.push({s,t,i,o});if(window.__fail){const e=Object.assign(new Error('x'),{code:window.__fail});throw e}
       if(t==='create_file')return {payload:{id:'drv'+window.__calls.length}};return {payload:{id:'msg'+window.__calls.length}}}};
-    const u0=window.claude.use;window.claude={use:async x=>x==='assets'?as:x==='mcp'?mcp:u0(x)};localStorage.setItem('ia-arastiran','Test')});
+    const u0=window.claude.use;window.claude={use:async x=>x==='assets'?as:x==='mcp'?mcp:u0(x)};localStorage.setItem('ia-arastiran','Test');sessionStorage.setItem('ia-ku','1')});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
   await p.evaluate(async()=>{const row=(i,ad)=>({i,ad,kimlik:'',sirket:false,m:'',m2:'',gib:'',anapara:null,toplam:1000,not:'',kef:[],x:{}});
     await Store.savePortfolio('pA',{name:'Portföy A',importedAt:'2026-11-01T10:00:00Z',count:3},[row(0,'KURGU BİR'),row(1,'KURGU İKİ'),row(2,'KURGU ÜÇ')]);

@@ -6,7 +6,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const url='http://127.0.0.1:'+srv.address().port+'/';const b=await chromium.launch();const errs=[];
   const open=async seed=>{const p=await b.newPage({viewport:{width:1300,height:900}});p.on('pageerror',e=>errs.push(e.message));await p.route(/cdn\.jsdelivr\.net|fonts\.|cdnjs/,r=>r.abort());
-    await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>localStorage.setItem('ia-arastiran','Kurgu'));
+    await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu');sessionStorage.setItem('ia-ku','1')});
     if(seed)await p.addInitScript(s=>{for(const [k,v] of s)window.__fakeDb.store.set(k,v)},seed);await p.goto(url);await p.waitForTimeout(1500);return p};
   let p=await open();const W=ms=>p.waitForTimeout(ms);
   const get=k=>p.evaluate(async k=>{const s=await db.doc(k).get();return s.exists?dcl(s):null},k);

@@ -6,7 +6,7 @@ const mk=(sn,un,t,konu,srm)=>`Ankara Ticaret Sicili\nMemurluğundan\n\nSicil No:
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{if(q.url!=='/'&&!q.url.startsWith('/?')){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1500,height:1000},reducedMotion:'reduce'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await ctx.route(/cdnjs\.cloudflare\.com/,r=>r.abort());
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test')});
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test');sessionStorage.setItem('ia-ku','1')});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
   await p.evaluate(async()=>{const D=(i,ad,k,m)=>({i,ad,kimlik:k,sirket:false,m,m2:'',gib:'',anapara:5,toplam:10,not:'',kef:[],x:{}});
     /* aynı şirket 3 föyde (ikisi aynı kişi adına, farklı dosya no), 4. föy ilgisiz */

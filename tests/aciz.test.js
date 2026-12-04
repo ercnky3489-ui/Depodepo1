@@ -4,7 +4,7 @@ const APP=path.resolve(process.argv[2]||'../out54.html');let pass=0,fail=0;const
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(()=>localStorage.setItem('ia-arastiran','Test'));await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test');sessionStorage.setItem('ia-ku','1')});await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
   const r=await p.evaluate(async()=>{const NEG={gib:{s:'yok',n:''},sgkyet:{s:'yok',n:''},mersis:{s:'yok',n:''},levha:{s:'yok',n:''},tsg:{s:'yok',n:''}};
     const others=[{ad:'KURGU İKİNCİ',kimlik:'20000000002',rol:'Borçlu (aynı dosya)'},{ad:'KURGU ÜÇÜNCÜ',kimlik:'30000000003',rol:'Borçlu (aynı dosya)'},{ad:'KURGU HANE',kimlik:'40000000004',rol:'Hane'}];
     const row=(i,kef)=>({i,ad:'KURGU ANA',kimlik:'10000000146',sirket:false,m:'',m2:'',gib:'',anapara:null,toplam:10,not:'',kef,x:{}});

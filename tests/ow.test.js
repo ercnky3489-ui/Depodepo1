@@ -58,7 +58,7 @@ const R1={pid:'pK',idx:1,durum:'',persons:[{id:'p1',ad:'KURGU İKİ',kimlik:'300
   const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:950}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.route(/cdn\.jsdelivr\.net|fonts\.|cdnjs/,r=>r.abort());await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>localStorage.setItem('ia-arastiran','Kurgu Ercan'));
+  await p.route(/cdn\.jsdelivr\.net|fonts\.|cdnjs/,r=>r.abort());await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');sessionStorage.setItem('ia-ku','1')});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1800);
   await p.evaluate(async({R0,R1,D})=>{await Store.savePortfolio('pK',{name:'Kurgu Ow',importedAt:'2026-11-01T10:00:00Z',count:2},[{i:0,ad:'KURGU BİR',kimlik:'30000000001',sirket:false,m:'',kef:[],x:{}},{i:1,ad:'KURGU İKİ',kimlik:'30000000002',sirket:false,m:'',kef:[],x:{}}]);
     await Store.saveResearch(R0);await Store.saveResearch(R1);const db2=await window.claude.use('db');for(const [k,v] of Object.entries(D))await db2.doc('osint_web/'+k).set(v);

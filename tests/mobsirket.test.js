@@ -5,7 +5,7 @@ const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));const U='http://127.0.0.1:'+srv.address().port+'/';
   const b=await chromium.launch();const errs=[];
   const go=async vp=>{const ctx=await b.newContext(vp);const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.route(/cdn\.jsdelivr\.net|fonts\.googleapis|fonts\.gstatic/,r=>r.abort());
-    await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');window.claude={use:async()=>null}});await p.goto(U);await p.waitForTimeout(1500);
+    await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');sessionStorage.setItem('ia-ku','1');window.claude={use:async()=>null}});await p.goto(U);await p.waitForTimeout(1500);
     await p.evaluate(async()=>{const mk=n=>Array.from({length:n},(_,i)=>({i,ad:'KURGU '+i,kimlik:'1000000000'+i,sirket:false,m:'',kef:[],x:{}}));
       await Store.savePortfolio('pA',{name:'DOSYA ADI A-04 16.09.2026',importedAt:'2026-11-01T10:00:00Z',count:4},mk(4));await Store.savePortfolio('pB',{name:'DOSYA ADI B-05',importedAt:'2026-11-05T10:00:00Z',count:3},mk(3))});
     await p.reload();await p.waitForTimeout(2500);await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));return {ctx,p}};

@@ -4,7 +4,7 @@ const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(
 const html='<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
 async function setup(b,ctxOpt,errs){const ctx=await b.newContext(ctxOpt);const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.route(/cdn\.jsdelivr\.net|fonts\.googleapis|fonts\.gstatic|cdnjs/,r=>r.abort());
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');window.claude={use:async()=>null}});await p.goto(U);await p.waitForTimeout(1500);
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');sessionStorage.setItem('ia-ku','1');window.claude={use:async()=>null}});await p.goto(U);await p.waitForTimeout(1500);
   await p.evaluate(async()=>{const N=['KURGU BORÇLU','KURGU İKİ','KURGU ÜÇ'];await Store.savePortfolio('pS',{name:'Kurgu S',importedAt:'2026-11-01T10:00:00Z',count:3},N.map((ad,i)=>({i,ad,kimlik:'1000000000'+i,sirket:false,m:'D-'+(100+i),toplam:'1000',kef:[],x:{}})))});
   await p.reload();await p.waitForTimeout(2500);await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
   await p.evaluate(async()=>{await openPortfolio('pS');showScreen('dosyalar');const now=Date.now();

@@ -5,7 +5,7 @@ let pass=0,fail=0;const ok=(c,m,x)=>{if(c){pass++;console.log('  ✓ '+m)}else{f
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{if(q.url!=='/'&&!q.url.startsWith('/?')){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await ctx.route(/cdnjs\.cloudflare\.com/,r=>r.abort());
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test')});
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test');sessionStorage.setItem('ia-ku','1')});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
   await p.evaluate(async()=>{await Store.savePortfolio('pA',{name:'A',importedAt:'2026-11-01T10:00:00Z',count:2},[{i:0,ad:'ÖRNEK ŞİRKET',kimlik:'1234567890',sirket:true,m:'1',m2:'',gib:'',anapara:5,toplam:10,not:'',kef:[],x:{}},{i:1,ad:'BAŞKA',kimlik:'22222222220',sirket:false,m:'2',m2:'',gib:'',anapara:5,toplam:10,not:'',kef:[],x:{}}]);
     const co=newCompany({unvan:'DENEME LTD',iliski:'Kefil şirket'});await Store.saveResearch({pid:'pA',idx:0,durum:'devam',sonuc:'',updatedAt:new Date().toISOString(),persons:[newPerson({ad:'ÖRNEK ŞİRKET',rol:'Borçlu'})],companies:[co]});

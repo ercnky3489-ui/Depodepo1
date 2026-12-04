@@ -23,7 +23,7 @@ Toplam Sermaye
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   const lib=f=>fs.readFileSync(path.join(__dirname,'node_modules',f));
   await ctx.route(/cdnjs\.cloudflare\.com/,r=>{const u=r.request().url();if(/jspdf/.test(u))return r.fulfill({status:200,contentType:'application/javascript',body:lib('jspdf/dist/jspdf.umd.min.js')});if(/html2canvas/.test(u))return r.fulfill({status:200,contentType:'application/javascript',body:lib('html2canvas/dist/html2canvas.min.js')});return r.abort()});
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test')});await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test');sessionStorage.setItem('ia-ku','1')});await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
   await p.evaluate(async()=>{await Store.savePortfolio('pA',{name:'A',importedAt:'2026-11-01T10:00:00Z',count:1},[{i:0,ad:'TEST BORÇLU',kimlik:'11111111110',sirket:false,m:'1',m2:'',gib:'',anapara:5,toplam:10,not:'',kef:[],x:{}}]);
     const pr=newPerson({ad:'TEST BORÇLU',kimlik:'11111111110',rol:'Borçlu'});pr.src=emptySrc();pr.src.gib={s:'var',n:'Faal'};pr.gibData={vkn:'11111111110',vd:'KADIKÖY',durum:'FAAL'};
     await Store.saveResearch({pid:'pA',idx:0,durum:'devam',sonuc:'',updatedAt:new Date().toISOString(),persons:[pr],companies:[]})});

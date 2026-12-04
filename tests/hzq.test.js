@@ -5,7 +5,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.route(/cdn\.jsdelivr\.net|fonts\.|cdnjs/,r=>r.abort());
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');window.claude={use:async()=>null};window.__clip='';Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.__clip=t}},configurable:true})});
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');sessionStorage.setItem('ia-ku','1');window.claude={use:async()=>null};window.__clip='';Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.__clip=t}},configurable:true})});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
   await p.evaluate(async()=>{const N=['ZEYNEP KURT','ALİ BAŞ','CEM DAĞ','EDA ŞEN'];await Store.savePortfolio('pQ',{name:'Kurgu Q',importedAt:'2026-11-01T10:00:00Z',count:4},N.map((ad,i)=>({i,ad,kimlik:'1000000010'+i,sirket:false,m:'',kef:[],x:{},toplam:(i+1)*1000})));
     await Store.saveResearch({pid:'pQ',idx:1,durum:'devam',persons:[{id:'a',ad:'ALİ BAŞ',kimlik:'10000000101',rol:'Borçlu',babaAdi:'VELİ',dogumYeri:'Konya',dogum:'01.01.1980',src:{}},{id:'b',ad:'BURAK BAŞ',kimlik:'10000000199',rol:'Kefil',src:{}}],companies:[],updatedAt:'2026-11-20T10:00:00Z'})});

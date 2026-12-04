@@ -6,7 +6,7 @@ const T1='11111111110',T2='22222222220',T3='33333333330',TK='44444444440',T9='99
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:1000}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı')});
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test Kullanıcı');sessionStorage.setItem('ia-ku','1')});
   const U='http://127.0.0.1:'+srv.address().port+'/';
   /* önce veri: üç portföy (Aşama 1 testindeki senaryo) */
   await p.goto(U);await p.waitForTimeout(1200);
@@ -83,7 +83,7 @@ const T1='11111111110',T2='22222222220',T3='33333333330',TK='44444444440',T9='99
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Telefonda sayfa yatay taşmıyor (tablo kendi içinde kayıyor)');
   await p.screenshot({path:path.join(__dirname,'mts_m.png'),fullPage:true});
   console.log('\nTEST 10) Veri yokken sıfır');
-  const p2=await ctx.newPage();await p2.goto(U);await p2.evaluate(()=>{localStorage.clear();localStorage.setItem('ia-arastiran','T')});await p2.reload();await p2.waitForTimeout(2500);
+  const p2=await ctx.newPage();await p2.goto(U);await p2.evaluate(()=>{localStorage.clear();localStorage.setItem('ia-arastiran','T');sessionStorage.setItem('ia-ku','1')});await p2.reload();await p2.waitForTimeout(2500);
   const z=await p2.evaluate(()=>{showMain&&showMain();showScreen('mts');return [...document.querySelectorAll('.mts-kpi b')].map(x=>x.textContent)});ok(z.length===8&&z.every(x=>x==='0'),'Boş veritabanında 8 KPI = 0',z);
   console.log('\nSayfa hataları:',errs.length?errs:'yok');if(errs.length)fail++;
   console.log(`\nSONUÇ: ${pass} geçti, ${fail} kaldı`);await b.close();srv.close();process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(2)});

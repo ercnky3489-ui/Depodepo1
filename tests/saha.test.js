@@ -6,7 +6,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1300,height:950},acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   const lib=f=>fs.readFileSync(path.join(__dirname,'node_modules',f));
   await ctx.route(/cdnjs\.cloudflare\.com/,r=>{const u=r.request().url();if(/jspdf/.test(u))return r.fulfill({status:200,contentType:'application/javascript',body:lib('jspdf/dist/jspdf.umd.min.js')});if(/html2canvas/.test(u))return r.fulfill({status:200,contentType:'application/javascript',body:lib('html2canvas/dist/html2canvas.min.js')});if(/xlsx/.test(u)&&fs.existsSync(path.join(__dirname,'node_modules','xlsx/dist/xlsx.full.min.js')))return r.fulfill({status:200,contentType:'application/javascript',body:lib('xlsx/dist/xlsx.full.min.js')});return r.continue()});
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');let F=null,St=null;
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');sessionStorage.setItem('ia-ku','1');let F=null,St=null;
     const dict={start:async()=>{St&&St({state:'listening'});setTimeout(()=>{F&&F({text:'Kapı kapalı, komşu taşındığını söyledi.'});St&&St({state:'idle',reason:'stopped'})},200)},stop:async()=>{St&&St({state:'idle',reason:'viewer_stopped'})},onPartial:()=>()=>{},onFinal:h=>{F=h;return()=>{}},onState:h=>{St=h;return()=>{}}};
     window.claude={use:async n=>n==='dictation'?dict:null}});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);

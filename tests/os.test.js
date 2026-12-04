@@ -5,7 +5,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));const U='http://127.0.0.1:'+srv.address().port+'/';
   const b=await chromium.launch();const errs=[];const ext=[];const p=await b.newPage({viewport:{width:1400,height:900}});p.on('pageerror',e=>errs.push(e.message));
   await p.route('**/*',r=>{const u=r.request().url();if(u.startsWith(U))return r.continue();if(!/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net/.test(u))ext.push(u);return r.abort()});
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');window.claude={use:async()=>null}});await p.goto(U);await p.waitForTimeout(1500);
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');sessionStorage.setItem('ia-ku','1');window.claude={use:async()=>null}});await p.goto(U);await p.waitForTimeout(1500);
   await p.evaluate(async()=>{const rows=[0,1,2].map(i=>({i,ad:'KURGU KİŞİ '+i,kimlik:'2000000000'+i,sirket:false,m:'',kef:[],x:{}}));await Store.savePortfolio('pO',{name:'Kurgu O',importedAt:'2026-11-01T10:00:00Z',count:3},rows);
     const P=(i,o)=>Object.assign({id:'p'+i,ad:'KURGU KİŞİ '+i,kimlik:'2000000000'+i,rol:'Borçlu',adres:'',haczeAdres:'',levhalar:[],telefonlar:[],src:{}},o);
     await Store.saveResearch({pid:'pO',idx:0,durum:'devam',persons:[P(0,{adres:'Kurgu Mah. Deneme Sok. No 4',telefonlar:[{id:'t0',tel:'05009998877',gres:'Kurgu Lokantası sahibi olarak görünüyor'}],

@@ -5,7 +5,7 @@ const LEV=(ad,no,vd)=>`Adı Soyadı / Ünvan\n${ad}\nVergi / T.C. Kimlik No\n${n
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.route(/cdn\.jsdelivr\.net|fonts\.|cdnjs/,r=>r.abort());await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>localStorage.setItem('ia-arastiran','Kurgu'));
+  await p.route(/cdn\.jsdelivr\.net|fonts\.|cdnjs/,r=>r.abort());await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu');sessionStorage.setItem('ia-ku','1')});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
   await p.evaluate(async()=>{await Store.savePortfolio('pF',{name:'F',count:1},[{i:0,ad:'AHMET KURGU',kimlik:'10000000146',sirket:false,m:'',kef:[],x:{},toplam:1}]);
     const A=newPerson({ad:'AHMET KURGU',kimlik:'10000000146',rol:'Borçlu'});A.gibData={vkn:'1111111111',vd:'VD',durum:'FAAL'};A.src.gib={s:'var',n:'Faaliyet: FAAL'};

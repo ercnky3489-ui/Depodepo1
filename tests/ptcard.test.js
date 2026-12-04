@@ -5,7 +5,7 @@ const APP=path.resolve(process.argv[2]);let pass=0,fail=0;const ok=(c,m,x)=>{if(
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:1000}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await ctx.route(/cdnjs\.cloudflare\.com/,r=>r.abort());
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test')});await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test');sessionStorage.setItem('ia-ku','1')});await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
   await p.evaluate(async()=>{await Store.savePortfolio('pA',{name:'A',importedAt:'2026-11-01T10:00:00Z',count:1},[{i:0,ad:'TEST BORÇLU KİŞİ',kimlik:'11111111110',sirket:false,m:'1',m2:'',gib:'',anapara:5,toplam:10,not:'',kef:[],x:{}}]);
     await Store.saveResearch({pid:'pA',idx:0,durum:'devam',sonuc:'',companies:[],updatedAt:new Date().toISOString(),persons:[newPerson({ad:'TEST BORÇLU KİŞİ',kimlik:'11111111110',rol:'Borçlu'}),Object.assign(newPerson({ad:'TEST KEFİL KİŞİ',kimlik:'33333333330',rol:'Kefil',babaAdi:'BABA',anneAdi:'ANNE',dogumYeri:'İl / İlçe',dogum:'01.01.1953'}),{src:{gib:{s:'yok',n:''},sgk:{s:'yok',n:''},sgkyet:{s:'var',n:'x'},mersis:{s:'yok',n:''},tsg:{s:'yok',n:''}}})]})});
   await p.reload();await p.waitForTimeout(2000);await p.evaluate(async()=>{await openPortfolio('pA');showScreen('dosyalar');select(0)});await p.waitForTimeout(1200);

@@ -4,7 +4,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:950}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');window.claude={use:async()=>null}});
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');sessionStorage.setItem('ia-ku','1');window.claude={use:async()=>null}});
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
   const T={terk:'10000000146',pot:'10000000210',faal:'10000000358',yok:'10000000420',oto:'10000000594',dolu:'10000000662'};
   await p.evaluate(async T=>{const row=(i,ad,tc,kef)=>({i,ad,kimlik:tc,sirket:false,m:'D'+i,m2:'',gib:'',anapara:null,toplam:10,not:'',kef:kef||[],x:{}});

@@ -5,7 +5,7 @@ const N=+(process.env.PTN||30),DU=i=>i%10===7?'hacze':i%10===2?'tamam':i%3===0?'
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));const URL='http://127.0.0.1:'+srv.address().port+'/';
   const b=await chromium.launch();const errs=[];
-  const mk=async(seed)=>{const ctx=await b.newContext({viewport:{width:1300,height:950},acceptDownloads:true});await ctx.addInitScript(()=>localStorage.setItem('ia-arastiran','Kurgu Ercan'));
+  const mk=async(seed)=>{const ctx=await b.newContext({viewport:{width:1300,height:950},acceptDownloads:true});await ctx.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');sessionStorage.setItem('ia-ku','1')});
     await ctx.addInitScript({path:path.join(__dirname,'fakedb.js')});if(seed)await ctx.addInitScript(s=>{for(const [k,v] of s)window.__fakeDb.store.set(k,v)},seed);
     const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.waitForTimeout(1500);return {ctx,p}};
   let {ctx,p}=await mk(null);

@@ -7,7 +7,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
   const lib=f=>fs.readFileSync(path.join(__dirname,'node_modules',f));
   await ctx.route(/cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\./,r=>{const u=r.request().url();if(/jspdf/.test(u))return r.fulfill({status:200,contentType:'application/javascript',body:lib('jspdf/dist/jspdf.umd.min.js')});if(/html2canvas/.test(u))return r.fulfill({status:200,contentType:'application/javascript',body:lib('html2canvas/dist/html2canvas.min.js')});if(/xlsx/.test(u))return r.fulfill({status:200,contentType:'application/javascript',body:lib('xlsx/dist/xlsx.full.min.js')});return r.abort()});
   await p.addInitScript({path:path.join(__dirname,'fakedb.js')});
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');window.__saved=[];window.__sample=null;const base=window.claude.use;window.claude={use:async n=>n==='sample'?window.__sample:base(n)}});
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Kurgu Ercan');sessionStorage.setItem('ia-ku','1');window.__saved=[];window.__sample=null;const base=window.claude.use;window.claude={use:async n=>n==='sample'?window.__sample:base(n)}});
   await p.goto(U);await p.waitForTimeout(1800);
   await p.evaluate(async()=>{const rows=[0,1,2].map(i=>({i,ad:'KURGU BORÇLU '+i,kimlik:'3000000000'+i,sirket:false,m:'',kef:i===0?[{ad:'KURGU KEFİL',kimlik:'30000000099'}]:[],x:{}}));await Store.savePortfolio('pK',{name:'Kurgu Devran',importedAt:'2026-11-01T10:00:00Z',count:3},rows);
     const P=(i,o)=>Object.assign({id:'p'+i,ad:'KURGU BORÇLU '+i,kimlik:'3000000000'+i,rol:'Borçlu',adres:'',levhalar:[],telefonlar:[],src:{}},o);

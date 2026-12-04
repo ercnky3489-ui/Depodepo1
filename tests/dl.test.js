@@ -6,7 +6,7 @@ const OK=['gif','png','jpg','jpeg','webp','mp4','webm','mov','txt','json','md','
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(OK=>{window.__saved=[];const dl={save:async({filename,data})=>{const ext=(filename.match(/\.([a-z0-9]+)$/i)||[])[1]||'';if(!OK.includes(ext.toLowerCase()))throw Object.assign(new Error('extension .'+ext+' is not allowed'),{code:'invalid_request'});window.__saved.push(filename);return true}};
-    window.claude={use:async n=>n==='downloads'?dl:null};localStorage.setItem('ia-arastiran','Test')},OK);
+    window.claude={use:async n=>n==='downloads'?dl:null};localStorage.setItem('ia-arastiran','Test');sessionStorage.setItem('ia-ku','1')},OK);
   await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
   const r=await p.evaluate(async()=>{const a=await saveFile('sorgu.tsv','x\ty','text/tab-separated-values');const k=await saveFile('icra-yedek-anahtari-abc.pem','-----BEGIN PRIVATE KEY-----','application/x-pem-file');const x=await saveFile('rapor.xlsx',new Uint8Array([1,2]),'application/octet-stream');return {a,k,x,saved:window.__saved}});
   ok(r.a&&r.saved.includes('sorgu.txt'),'.tsv → .txt olarak kaydedildi',r);

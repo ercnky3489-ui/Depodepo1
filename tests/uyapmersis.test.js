@@ -5,7 +5,7 @@ const T1='10000000146',T2='20000000002',MS1='0111111111100011',MS2='022222222220
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:950}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(()=>localStorage.setItem('ia-arastiran','Test'));await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','Test');sessionStorage.setItem('ia-ku','1')});await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1200);
   await p.evaluate(async({T1,T2,MS1})=>{const row=(i,ad,k,kef)=>({i,ad,kimlik:k,sirket:false,m:'',m2:'',gib:'',anapara:null,toplam:10,not:'',kef:kef||[],x:{}});
     await Store.savePortfolio('pA',{name:'A',importedAt:'2026-11-01T10:00:00Z',count:3},[row(0,'KURGU BİR',T1),row(1,'KURGU İKİ',T2,[{ad:'KURGU BİR',kimlik:T1,rol:'Kefil'}]),row(2,'KURGU ÜÇ','30000000003')]);
     const pr=newPerson({ad:'KURGU BİR',kimlik:T1,rol:'Borçlu'});pr.src=emptySrc();pr.src.mersis={s:'',n:''};

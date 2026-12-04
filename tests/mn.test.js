@@ -4,7 +4,7 @@ const APP=path.resolve(process.argv[2]||'../out55.html');let pass=0,fail=0;const
 (async()=>{const html='<!doctype html><html><head><meta charset=utf8></head><body>'+fs.readFileSync(APP,'utf8')+'</body></html>';
   const srv=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html)}).listen(0);await new Promise(r=>srv.once('listening',r));
   const b=await chromium.launch();const errs=[];
-  for(const vp of [{width:1300,height:900},{width:390,height:844}]){const p=await b.newPage({viewport:vp});p.on('pageerror',e=>errs.push(e.message));await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>localStorage.setItem('ia-arastiran','K'));
+  for(const vp of [{width:1300,height:900},{width:390,height:844}]){const p=await b.newPage({viewport:vp});p.on('pageerror',e=>errs.push(e.message));await p.addInitScript({path:path.join(__dirname,'fakedb.js')});await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');sessionStorage.setItem('ia-ku','1')});
     await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForTimeout(1500);
     await p.evaluate(async()=>{const rows=[0,1,2].map(i=>({i,ad:'KURGU '+i,kimlik:'1000000000'+i,sirket:false,m:'',kef:[],x:{}}));await Store.savePortfolio('pA',{name:'Kurgu A',importedAt:'2026-11-01T10:00:00Z',count:3},rows);
       await Store.saveResearch({pid:'pA',idx:0,durum:'hacze',persons:[],companies:[]});document.querySelectorAll('.modal-bg').forEach(x=>x.remove());await openPortfolio('pA');showScreen('dosyalar')});await p.waitForTimeout(800);

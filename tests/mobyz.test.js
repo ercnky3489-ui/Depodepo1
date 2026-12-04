@@ -5,7 +5,7 @@ const html='<!doctype html><html><head><meta charset=utf8><meta name=viewport co
 const dd=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()};
 async function setup(b,ctxOpt,errs){const ctx=await b.newContext(ctxOpt);const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.route(/cdn\.jsdelivr\.net|fonts\.googleapis|fonts\.gstatic|cdnjs/,r=>r.abort());
-  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');window._yzP=[];const sm=async(prompt,o)=>{window._yzP.push(prompt);o&&o.onText&&o.onText({text:'Kısmi yanıt'});return {text:'1) Tahsilat şansı: orta'}};window.claude={use:async n=>n==='sample'?sm:null}});await p.goto(U);await p.waitForTimeout(1500);
+  await p.addInitScript(()=>{localStorage.setItem('ia-arastiran','K');sessionStorage.setItem('ia-ku','1');window._yzP=[];const sm=async(prompt,o)=>{window._yzP.push(prompt);o&&o.onText&&o.onText({text:'Kısmi yanıt'});return {text:'1) Tahsilat şansı: orta'}};window.claude={use:async n=>n==='sample'?sm:null}});await p.goto(U);await p.waitForTimeout(1500);
   await p.evaluate(async()=>{const N=['KURGU BORÇLU','KURGU ACİZ','KURGU ÜÇ'];await Store.savePortfolio('pY',{name:'Kurgu Y',importedAt:'2026-11-01T10:00:00Z',count:3},N.map((ad,i)=>({i,ad,kimlik:'1000000000'+i,sirket:false,m:'D-'+(100+i),toplam:'12500,5',kef:[],x:{}})))});
   await p.reload();await p.waitForTimeout(2500);await p.evaluate(()=>document.querySelectorAll('.modal-bg').forEach(x=>x.remove()));
   await p.evaluate(async(rec)=>{await openPortfolio('pY');showScreen('dosyalar');
