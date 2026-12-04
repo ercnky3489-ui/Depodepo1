@@ -38,6 +38,10 @@ ${M} #mbLH .mp-nb.on b{color:#031009;text-shadow:none}
 ${M} #mbLH .mp-nb.anim{animation:mpOn .9s ease-out both}
 @keyframes mpFill{from{stroke-dashoffset:283}to{stroke-dashoffset:0}}
 @keyframes mpOn{0%,55%{background:#0B1110;color:#CFE3DA;box-shadow:none}100%{}}
+/* Föyler: üst panel ile liste tek parça kayar (liste ayrı küçük kutuda sıkışmaz) */
+${M} #listPane{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+${M} #listPane>.list{flex:none!important;overflow:visible!important;height:auto!important;max-height:none!important;min-height:0}
+${M} #listPane>.list-ctl{flex:none!important}
 /* S1 · neon şeritli satırlar */
 ${M} .list-pane .list .li{--c:#55645E;border-left:4px solid var(--c)!important;border-radius:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 11%,#0E1413),#0E1413 45%)!important;box-shadow:-8px 0 18px -8px var(--c),0 0 0 1px rgba(255,255,255,.04) inset;transition:box-shadow .3s}
 ${M} .list-pane .list .li.st-devam{--c:#F5B84B}${M} .list-pane .list .li.st-hacze{--c:#2DD4D4}${M} .list-pane .list .li.st-aciz{--c:#FF5C7A}${M} .list-pane .list .li.st-tamam{--c:#00E5A0}

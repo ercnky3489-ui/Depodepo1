@@ -28,6 +28,8 @@ let U;
     ok(r.mp&&r.d,'Föyler üst paneli neon halka görünümünde',r);
     ok(r.nb.join('|')==='all:3:Tümü|:1:Başlanmadı|devam:1:Devam|hacze:0:Hacze|aciz:1:Aciz|tamam:0:Talimat'&&r.on.join()==='all','Altı büyük yuvarlak durum tuşu, sayılarıyla; “Tümü” seçili',r);
     ok(r.h>=44&&r.x&&r.sw<=r.vw,'Tuşlar ≥44px, Excel tuşu duruyor, yatay taşma yok',r);
+    r=await p.evaluate(()=>{const lp=document.querySelector('#listPane'),l=document.querySelector('#listPane .list');lp.scrollTop=1e5;const rows=[...l.querySelectorAll('.li')];const last=rows[rows.length-1].getBoundingClientRect(),pr=lp.getBoundingClientRect();const o={lov:getComputedStyle(l).overflowY,lh:Math.round(l.getBoundingClientRect().height),sc:lp.scrollTop>0||lp.scrollHeight<=lp.clientHeight+1,vis:last.bottom<=pr.bottom+1&&last.top>=pr.top-1};lp.scrollTop=0;return o});
+    ok(r.lov==='visible'&&r.sc&&r.vis,'Föyler: üst panel ile liste birlikte aşağı kayar, son föye ulaşılır',r);
     await p.tap('#mbLH .mp-nb[data-v="aciz"]');await p.waitForTimeout(900);
     r=await p.evaluate(()=>({f:S.fDurum,on:[...document.querySelectorAll('#mbLH .mp-nb.on')].map(x=>x.dataset.v),anim:!!document.querySelector('#mbLH .mp-nb.on.anim'),rows:[...document.querySelectorAll('.list-pane .list .li')].map(x=>x.dataset.i)}));
     ok(r.f==='aciz'&&r.on.join()==='aciz'&&r.anim&&r.rows.join()==='1','Tuşa basınca halka dolar, tuş yanar ve liste o duruma süzülür',r);
