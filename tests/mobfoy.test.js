@@ -20,9 +20,9 @@ let U;
   const b=await chromium.launch();const errs=[];
   for(const [dev,opt] of [['iPhone 13',devices['iPhone 13']],['Pixel 7 (Android)',devices['Pixel 7']]]){
     console.log('— '+dev);const {ctx,p}=await setup(b,Object.assign({},opt,{defaultBrowserType:undefined}),errs);
-    await p.evaluate(()=>select(0));await p.waitForTimeout(200);
-    let r=await p.evaluate(()=>({fab:!document.getElementById('mfFab')||document.getElementById('mfFab').hidden}));
-    await p.evaluate(()=>{const li=document.querySelector('.li[data-i="0"]');li&&li.click()});await p.waitForTimeout(600);
+    let r=await p.evaluate(()=>{select(0);return {open:MF.open,sc:document.getElementById('layout').classList.contains('show-card')}});
+    ok(!r.open&&!r.sc,'Dokunma olmadan (açılışta) seçim klasik föyü göstermiyor, liste kalıyor',r);
+    await p.tap('.li[data-i="0"]');await p.waitForTimeout(600);
     r=await p.evaluate(()=>({open:MF.open,vis:document.getElementById('mfOv').checkVisibility(),h1:(document.querySelector('#mfOv .mf-h1')||{}).textContent,kv:[...document.querySelectorAll('#mfOv .mf-hero .mf-kv b')].map(x=>x.textContent),prog:(document.querySelector('#mfOv .mf-prog')||{}).textContent,
       prof:(document.querySelector('#mfOv .mf-prof')||{}).textContent,nav:document.getElementById('mbNav')&&document.getElementById('mbNav').checkVisibility(),sw:document.getElementById('mfOv').scrollWidth,vw:innerWidth}));
     ok(r.open&&r.vis&&r.h1==='KURGU BORÇLU','Föy listesinden dokununca akıllı föy tam ekran açılıyor',r);
@@ -94,14 +94,64 @@ let U;
     r=await p.evaluate(()=>{S.ro=true;const n=getR(0).persons.length;MF.addDraft={ad:'X',kimlik:'',rol:'Hane',yakinlik:'',sirket:'',haneOf:''};const okk=mfAddSave(MF.addDraft);S.ro=false;return [okk,getR(0).persons.length===n]});
     ok(r[0]===false&&r[1],'Yalnız görüntüleme yetkisinde kişi eklenmiyor',r);
     await p.click('#mfOv [data-mf="close"]');await p.waitForTimeout(200);
-    r=await p.evaluate(()=>({open:MF.open,fab:!document.getElementById('mfFab').hidden,nav:document.getElementById('mbNav').checkVisibility()}));
-    ok(!r.open&&r.fab&&r.nav,'Kapatınca klasik föy + “Akıllı föy” düğmesi, alt menü geri geliyor',r);
-    if(dev.startsWith('iPhone'))await p.evaluate(()=>mfOpen(0)),await p.waitForTimeout(400),await p.screenshot({path:'_mobfoy_iphone.png'});
+    r=await p.evaluate(()=>({open:MF.open,sc:document.getElementById('layout').classList.contains('show-card'),list:document.getElementById('listPane').checkVisibility(),nav:document.getElementById('mbNav').checkVisibility()}));
+    ok(!r.open&&!r.sc&&r.list&&r.nav,'Kapatınca klasik föy değil, föy listesi + alt menü geliyor',r);
+    /* bölümler: mevcut föy bölümleri akıllı föyün içinde */
+    await p.tap('.li[data-i="0"]');await p.waitForTimeout(500);
+    r=await p.evaluate(()=>({tiles:[...document.querySelectorAll('#mfOv .mf-tl span')].map(x=>x.textContent),pills:[...document.querySelectorAll('#mfOv .mf-pl b')].map(x=>x.textContent)}));
+    ok(r.tiles.join('|')==='Kişiler|Şirketler|Toplu sonuç|Toplu detay|Saha|MERSİS|TSG|Bulgular|Değerlendir.|UYAP & Haciz|Borç|Araçlar','Bölümler ızgarası (eski föyün tüm bölümleri)',r.tiles);
+    ok(r.pills.includes('Ajan')&&r.pills.includes('Sonuç'),'Özette Ajan ve Sonuç kartları',r.pills);
+    const home=await p.evaluate(()=>{const c=document.getElementById('cardPane');return c.parentElement.id});
+    await p.click('#mfOv .mf-tl[data-k="kisi"]');await p.waitForTimeout(400);
+    r=await p.evaluate(()=>{const h=document.getElementById('mfHost');const c=document.getElementById('cardPane');const tw=c.querySelector('.tabwrap');return {inHost:!!h&&h.contains(c),tw:tw&&tw.checkVisibility(),dh:c.querySelector('.dh')?c.querySelector('.dh').checkVisibility():false,tab:S.tab,title:document.querySelector('#mfPanel .mf-tt b').textContent,sw:document.getElementById('mfPanel').scrollWidth<=innerWidth+1}});
+    ok(r.inHost&&r.tw&&!r.dh&&r.tab==='kisi'&&/Kişiler/.test(r.title),'Kişiler bölümü akıllı föyün içinde açılıyor (eski föy başlığı yok)',r);
+    const n0=await p.evaluate(()=>getR(0).persons.length);
+    await p.evaluate(()=>{const b=document.querySelector('#mfHost [data-act="add-hane"]');b&&b.click()});await p.waitForTimeout(300);
+    r=await p.evaluate(()=>({n:getR(0).persons.length,in:document.getElementById('mfHost').contains(document.getElementById('cardPane')),tw:document.querySelector('#mfHost .tabwrap').checkVisibility()}));
+    ok(r.n===n0+1&&r.in&&r.tw,'Bölüm içindeki mevcut düzenleme aracı çalışıyor (hane eklendi), panel yerinde',r);
+    await p.click('#mfPanel [data-mf="secback"]');await p.waitForTimeout(300);
+    r=await p.evaluate(()=>({home:document.getElementById('cardPane').parentElement.id,panel:!!document.getElementById('mfPanel'),pcs:document.querySelectorAll('#mfOv .mf-pc').length,mfh:document.querySelectorAll('[data-mfh]').length}));
+    ok(r.home===home&&!r.panel&&r.pcs===n0+1&&r.mfh===0,'Geri: föy bölümü yerine döndü, özet yeni kişiyle güncel',r);
+    await p.click('#mfOv .mf-tl[data-k="araclar"]');await p.waitForTimeout(300);
+    r=await p.evaluate(()=>({t:document.querySelector('#mfHost #tacc').checkVisibility(),tw:document.querySelector('#mfHost .tabwrap').checkVisibility()}));
+    ok(r.t&&!r.tw,'Araçlar (yapıştırma) bölümü açılıyor',r);await p.click('#mfPanel [data-mf="secback"]');
+    await p.click('#mfOv .mf-tl[data-k="borc"]');await p.waitForTimeout(300);
+    ok(await p.evaluate(()=>document.querySelector('#mfHost .dh-hero .amounts').checkVisibility()),'Borç bölümü: tutarlar');await p.click('#mfPanel [data-mf="secback"]');
+    /* durum: dokun → seç */
+    await p.click('#mfOv .mf-hero [data-mf="durum"]');await p.waitForTimeout(200);
+    await p.click('#mfSheet [data-mf="setdur"][data-v="aciz"]');await p.waitForTimeout(300);
+    r=await p.evaluate(()=>{const R=getR(0);return {d:R.durum,s:R.sonuc,log:R.log.some(l=>l.m==='Durum: Aciz'),tag:document.querySelector('#mfOv .mf-hero .mf-tag').textContent}});
+    ok(r.d==='aciz'&&r.s==='Tespit yok'&&r.log&&/Aciz/.test(r.tag),'Durum seçimi mevcut kuralla işlendi (Aciz → Tespit yok, işlem kaydı)',r);
+    /* hero sola çek → durum sayfası */
+    const sw=async(sel,dx)=>p.evaluate(([sel,dx])=>{const el=document.querySelector(sel);const r=el.getBoundingClientRect();const y=r.top+20,x=r.right-30;
+      const T=(x)=>new Touch({identifier:1,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[T(x)]}));
+      for(let k=1;k<=6;k++)document.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,touches:[T(x+dx*k/6)]}));document.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[]}))},[sel,dx]);
+    await sw('#mfOv .mf-hero',-140);await p.waitForTimeout(300);
+    ok(await p.evaluate(()=>MF.sheet==='durum'),'Özet kartı sola çekilince durum seçimi açılıyor');
+    await p.click('#mfSheet [data-mf="shx"]');await p.click('#mfOv [data-mf="close"]');await p.waitForTimeout(300);
+    /* listede sola çek → durum şeridi */
+    await sw('#listPane .li[data-i="1"]',-160);await p.waitForTimeout(300);
+    r=await p.evaluate(()=>({strip:[...document.querySelectorAll('#listPane .li[data-i="1"] .mf-sw button')].map(x=>x.textContent),open:MF.open}));
+    ok(r.strip.join('|')==='Başlanmadı|Devam|Hacze|Aciz|Talimat'&&!r.open,'Listede satır sola çekilince durum şeridi çıkıyor, föy açılmıyor',r);
+    await p.tap('#listPane .li[data-i="1"] [data-mfsw="hacze"]');await p.waitForTimeout(600);
+    r=await p.evaluate(()=>{const R=getR(1);return {d:R.durum,s:R.sonuc,open:MF.open,n0:getR(0).durum}});
+    ok(r.d==='hacze'&&r.s==='Tespit var'&&!r.open&&r.n0==='aciz','Şeritten “Hacze” işaretlendi; yalnız o dosya değişti, föy açılmadı',r);
+    /* kişi profili ayrı ekranı yok */
+    r=await p.evaluate(()=>{openProfile(0,getR(0).persons[0].id);return {scr:S.screen,open:MF.open,sh:MF.sheet}});
+    ok(r.scr!=='prof'&&r.open&&/^ent:/.test(r.sh),'Kişi profili ayrı ekran yerine akıllı föyde açılıyor',r);
+    await p.evaluate(()=>mfClose());
+    /* alt menü ve ana sayfa */
+    r=await p.evaluate(()=>{mbOpen('home');return {tabs:[...document.querySelectorAll('#mbNav .mb-nl')].map(x=>x.textContent),secs:[...document.querySelectorAll('#mbOv > *')].map(x=>x.className)}});
+    ok(r.tabs.join('|')==='Ana Sayfa|Föyler|Saha|Pano','Mobil alt menüde Ofis yok',r.tabs);
+    ok(r.secs.length===2&&/mb-top/.test(r.secs[0])&&/mb-pick/.test(r.secs[1]),'Ana Sayfa yalnız üst bant + portföy seçimi',r.secs);
+    await p.evaluate(()=>mbClose());
+    if(dev.startsWith('iPhone')){await p.evaluate(()=>{mfOpen(0)});await p.waitForTimeout(400);await p.screenshot({path:'_mobfoy_iphone.png'});await p.evaluate(()=>{document.querySelector('#mfOv .mf-body').scrollTop=520});await p.waitForTimeout(200);await p.screenshot({path:'_mobfoy_iphone2.png'});
+      await p.evaluate(()=>mfSec('kisi'));await p.waitForTimeout(400);await p.screenshot({path:'_mobfoy_iphone3.png'});await p.evaluate(()=>mfSecClose(true))}
     await ctx.close()}
   /* masaüstü */
   console.log('— Masaüstü');const {ctx,p}=await setup(b,{viewport:{width:1400,height:900}},errs);
-  await p.evaluate(()=>{const li=document.querySelector('.li[data-i="0"]');li&&li.click()});await p.waitForTimeout(600);
-  let r=await p.evaluate(()=>({ui:document.documentElement.getAttribute('data-ui'),open:MF.open,ov:!!document.getElementById('mfOv')&&!document.getElementById('mfOv').hidden,fab:document.getElementById('mfFab')?!document.getElementById('mfFab').hidden:false,card:!!document.querySelector('#cardPane .dh-hero'),forced:mfOpen(0)}));
+  await p.click('.li[data-i="0"]');await p.waitForTimeout(600);
+  let r=await p.evaluate(()=>({ui:document.documentElement.getAttribute('data-ui'),open:MF.open,ov:!!document.getElementById('mfOv')&&!document.getElementById('mfOv').hidden,fab:false,card:!!document.querySelector('#cardPane .dh-hero'),forced:mfOpen(0)}));
   ok(r.ui==='desk'&&!r.open&&!r.ov&&!r.fab&&r.card&&r.forced===false,'Masaüstü: akıllı föy açılmıyor, klasik föy kartı aynen',r);
   r=await p.evaluate(()=>({base:mfHTML.length===2&&/mf-i/.test(mfHTML.toString()),mine:typeof mfxHTML==='function'}));
   ok(r.base&&r.mine,'Mevcut MERSİS kart fonksiyonu (mfHTML) ezilmedi; mobil föy ayrı adla',r);

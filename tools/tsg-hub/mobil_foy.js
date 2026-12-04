@@ -72,16 +72,18 @@ function mfxHTML(i){const d=S.debtors[i];const R=getR(i);if(!d||!R)return '<div 
       <button type="button" class="mf-ib mf-fav${fav?' on':''}" data-mf="fav" aria-pressed="${fav}" aria-label="Favori">${mfI('star',22)}</button></header>
     <div class="mf-body">
     <section class="mf-hero mfx-g" aria-label="Dosya özeti">
-      <div class="mf-hr"><span class="mf-tag ${tag[1]||''}">${mfEsc(DURUM_TXT[R.durum||'']||'Başlanmadı')}</span><span class="mf-alc">${mfEsc(alacakliOf(S.meta))}</span></div>
+      <div class="mf-hr"><button type="button" class="mf-tag ${tag[1]||''}" data-mf="durum" aria-label="Durumu değiştir">${mfEsc(DURUM_TXT[R.durum||'']||'Başlanmadı')} ▾</button><span class="mf-alc">${mfEsc(alacakliOf(S.meta))}</span></div>
       <h1 class="mf-h1">${mfEsc(d.ad)}</h1>
       <div class="mf-kv"><div><span>İcra dosya no</span><b>${mfEsc(dno)}</b></div><div><span>Bakiye</span><b class="mf-num">${mfEsc(mfMoney(d.toplam))}</b></div>
         <div><span>Alacaklı</span><b>${mfEsc(alacakliOf(S.meta))}</b></div><div><span>Son araştırma</span><b>${lastT?mfEsc(mfDay(lastT)):'—'}</b></div></div>
       <div class="mf-prog">${ring}<div><b>%${pg.p}</b> araştırma ilerlemesi<small>${pg.ok}/${pg.n} gerekli sorgu tamam</small></div></div>
+      ${mfPills(R,i)}<small class="mf-swh">← durumu değiştirmek için kartı sola çekin</small>
     </section>
     ${main?`<section class="mf-prof mfx-g" data-mf="ent" data-id="${mfEsc(main.id)}" role="button" tabindex="0" aria-label="Borçlu profili">
       <div class="mf-av lg">${mfEsc(mfIni(mfName(main)))}</div><div class="mf-pi"><span class="mf-k">${mainIsC?'Borçlu şirket':'Borçlu'}</span><b>${mfEsc(mfName(main))}</b>
       <small>${mainIsC?'VKN ':'TCKN '}${mfEsc((mainIsC?main.vkn:main.kimlik)||'—')}${tel?' · '+mfEsc(typeof tel0==='function'?tel0(tel):tel):''}</small>
       ${mainIsC?'':`<span class="mf-pill ${g.c}">GİB · ${mfEsc(g.t)}</span>`}</div>${mfI('chev',20)}</section>`:''}
+    <section class="mf-sec"><div class="mf-sh"><h2>Bölümler</h2></div><div class="mf-tiles">${mfTiles(R,i)}</div></section>
     <section class="mf-sec"><div class="mf-sh"><h2>Kişiler</h2><span>${people.length}</span></div>
       <div class="mf-hs" role="list">${people.map(p=>mfPCard(R,p,i)).join('')||'<div class="mf-empty">Kişi yok.</div>'}</div>
       ${mfPending(R,i)}</section>
@@ -145,7 +147,7 @@ function mfEntSheet(id){const i=MF.i,R=getR(i);const e=mfEntById(R,id);if(!e){to
     <h4>Kaynaklar</h4><table class="mf-tb">${rows}</table>
     <h4>Bağlı diğer dosyalar</h4>${oth.map(o=>`<button type="button" class="mf-row" data-mf="go" data-i="${o.i}"><b>${mfEsc(o.ad)}</b><small>Aynı ${isC?'VKN':'TCKN'} · föyü aç</small></button>`).join('')||'<p class="mf-mut">Bu portföyde başka dosyada yok.</p>'}
     ${sg.length?`<h4>Sorgu geçmişi</h4><ol class="mf-hist">${sg.map(h=>`<li><time>${mfEsc(mfDt(h.t))}</time><p>${mfEsc(SRC_FULL[h.k]||h.k)}: ${mfEsc((h.eski&&h.eski.s)||'boş')} → ${mfEsc((h.yeni&&h.yeni.s)||'boş')}</p><small>${mfEsc(h.by||'')}</small></li>`).join('')}</ol>`:''}
-    <div class="mf-act">${!isC&&typeof openProfile==='function'?`<button type="button" class="mf-btn ghost" data-mf="prof" data-id="${mfEsc(e.id)}">Kişi profili</button>`:''}<button type="button" class="mf-btn" data-mf="classic" data-tab="${isC?'sirket':'kisi'}">Föyde düzenle</button></div>`,'ent:'+id)}
+    <div class="mf-act"><button type="button" class="mf-btn" data-mf="sec" data-k="${isC?'sirket':'kisi'}" data-id="${mfEsc(e.id)}">Düzenle · sonuç yapıştır</button></div>`,'ent:'+id)}
 function mfSrcSheet(k){const x=MF_SRC.find(s=>s.k===k);if(!x)return;const R=getR(MF.i);const st=mfSrcStat(R,x);
   mfSheet(`<h3>${x.l}</h3><p class="mf-mut">${x.sub}</p>
     <div class="mf-kv"><div><span>Kayıt var</span><b class="pos">${st.v}</b></div><div><span>Kayıt yok</span><b>${st.y}</b></div><div><span>Bakılmadı</span><b>${st.b}</b></div><div><span>Hata</span><b class="${st.err?'neg':''}">${st.err}</b></div>
@@ -154,8 +156,8 @@ function mfSrcSheet(k){const x=MF_SRC.find(s=>s.k===k);if(!x)return;const R=getR
     <h4>Sorgu geçmişi</h4>${st.hist.length?`<ol class="mf-hist">${st.hist.slice(0,25).map(h=>`<li><time>${mfEsc(mfDt(h.t))}</time><p>${mfEsc(h.ent)} · ${mfEsc((h.eski&&h.eski.s)||'boş')} → ${mfEsc((h.yeni&&h.yeni.s)||'boş')}</p><small>${mfEsc(h.by||'')}</small></li>`).join('')}</ol>`:'<p class="mf-mut">Bu kaynak için kayıtlı güncelleme geçmişi yok. Kaynak verisi ve sorgu geçmişi ayrı tutulur.</p>'}`,'src:'+k)}
 function mfAraSheet(){const R=getR(MF.i);const L=[];mfEnts(R).forEach(o=>{const m=mfReq(R,o).filter(x=>!x.ok&&x.need);if(m.length)L.push({o,m})});
   mfSheet(`<h3>Araştır</h3><p class="mf-mut">Sorgular mevcut ekranlardan yapılır; buradan hiçbir sorgu kendiliğinden başlamaz. Sonuçlar mevcut kurallarla (daha güçlü sonuç gelmedikçe üzerine yazılmaz) föye işlenir.</p>
-    ${L.map(({o,m})=>`<div class="mf-arc"><b>${mfEsc(mfName(o.e))}</b><div class="mf-chips">${m.map(x=>`<span class="mf-st warn">${mfEsc(x.t)}</span>`).join('')}</div><button type="button" class="mf-btn ghost sm" data-mf="classic" data-tab="${o.c?'sirket':'kisi'}">Föyde aç</button></div>`).join('')||'<p class="mf-ok">✓ Gerekli tüm sorgular yapılmış.</p>'}
-    <div class="mf-act"><button type="button" class="mf-btn" data-mf="hizli">Sorgulamalar ekranını aç</button></div>`,'ara')}
+    ${L.map(({o,m})=>`<div class="mf-arc"><b>${mfEsc(mfName(o.e))}</b><div class="mf-chips">${m.map(x=>`<span class="mf-st warn">${mfEsc(x.t)}</span>`).join('')}</div><button type="button" class="mf-btn ghost sm" data-mf="sec" data-k="${o.c?'sirket':'kisi'}" data-id="${mfEsc(o.e.id)}">Sonucu gir</button></div>`).join('')||'<p class="mf-ok">✓ Gerekli tüm sorgular yapılmış.</p>'}
+    <div class="mf-act"><button type="button" class="mf-btn ghost" data-mf="sec" data-k="araclar">🧰 Yapıştırma araçları</button><button type="button" class="mf-btn" data-mf="hizli">Sorgulamalar ekranı</button></div>`,'ara')}
 function mfAddSheet(conf){const R=getR(MF.i);const dr=MF.addDraft||{ad:'',kimlik:'',rol:'Hane',yakinlik:'',sirket:'',haneOf:''};const own=(R.persons||[]).filter(p=>p.rol==='Borçlu'||p.rol==='Kefil');
   mfSheet(`<h3>Kişi ekle</h3><p class="mf-mut">Yeni kişi föye eklenir; mevcut kayıtlar değişmez. Aynı TCKN/ad varsa birleştirilmez, size sorulur.</p>
     <form class="mf-form" data-mff="add" autocomplete="off">
@@ -194,9 +196,9 @@ function mfPdfSheet(){mfSheet(`<h3>PDF raporu</h3><p>Bu föy için mevcut “Ki�
 function mfDigerSheet(){const fav=mfFavs().has(MF.i);const R=getR(MF.i);const main=(R.persons||[]).find(p=>p.rol==='Borçlu');
   mfSheet(`<h3>Diğer</h3><div class="mf-list">
     <button type="button" class="mf-row" data-mf="fav"><b>${fav?'★ Favorilerden çıkar':'☆ Favorilere ekle'}</b><small>Bu cihazda, portföy bazında saklanır</small></button>
-    <button type="button" class="mf-row" data-mf="classic" data-tab="kisi"><b>Klasik föy görünümü</b><small>Tüm düzenleme ve yapıştırma araçları</small></button>
-    ${main&&typeof openProfile==='function'?`<button type="button" class="mf-row" data-mf="prof" data-id="${mfEsc(main.id)}"><b>Borçlu profili</b><small>Kaynak ve bulgu ayrıntıları</small></button>`:''}
-    <button type="button" class="mf-row" data-mf="close"><b>Föyü kapat</b><small>Föy listesine dön</small></button></div>`,'diger')}
+    <button type="button" class="mf-row" data-mf="durum"><b>Durumu değiştir</b><small>Başlanmadı · Devam · Hacze · Aciz · Talimat</small></button>
+    <button type="button" class="mf-row" data-mf="sec" data-k="araclar"><b>🧰 Araçlar ve yapılacaklar</b><small>GİB / levha / adres yapıştırma, görevler</small></button>
+    <button type="button" class="mf-row" data-mf="close"><b>Föy listesine dön</b><small>Akıllı föyü kapat</small></button></div>`,'diger')}
 function mfAlertSheet(k){const R=getR(MF.i);const a=mfAlerts(R,MF.i)[+k];if(!a)return;
   mfSheet(`<span class="mf-st ${a.lv==='ok'?'pos':a.lv==='err'?'neg':a.lv==='warn'?'warn':''}">${{ok:'Bulgu',warn:'Uyarı',err:'Hata',info:'Bilgi'}[a.lv]}</span><h3>${mfEsc(a.t)}</h3><p>${mfEsc(a.d||'')}</p>
     <div class="mf-act">${a.ent?`<button type="button" class="mf-btn" data-mf="ent" data-id="${mfEsc(a.ent)}">Kaydı incele</button>`:''}${/Eksik/.test(a.t)?'<button type="button" class="mf-btn" data-mf="ara">Eksikleri gör</button>':''}</div>`,'alert')}
@@ -205,18 +207,17 @@ function mfBuild(){if(document.getElementById('mfOv'))return;const ov=document.c
   ov.addEventListener('click',mfClick);ov.addEventListener('submit',e=>{const f=e.target.closest('form[data-mff="add"]');if(!f)return;e.preventDefault();const dr=mfAddRead();if(!dr)return;MF.addDraft=dr;const c=mfAddCheck(dr);if(c==null)return;
     if(c.some(x=>/^Bu föyde/.test(x))){mfAddSheet(c);return}
     if(mfAddSave(dr)){mfShClose();mfRender();toast('Kişi eklendi'+(c.length?' · '+c[0]:'.'),3500)}});
-  ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-mf="ent"][role="button"]')){e.preventDefault();e.target.click()}if(e.key==='Escape'){if(MF.sheet)mfShClose();else mfClose()}});
-  const fab=document.createElement('button');fab.type='button';fab.id='mfFab';fab.className='mf-fab';fab.hidden=true;fab.innerHTML='✦ Akıllı föy';fab.addEventListener('click',()=>{if(S.sel!=null)mfOpen(S.sel)});document.body.appendChild(fab)}
-function mfOpen(i,force){if(!force&&!(typeof mbIsMob==='function'&&mbIsMob()))return false;i=+i;if(!S.debtors||!S.debtors[i])return false;mfBuild();
+  ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-mf="ent"][role="button"]')){e.preventDefault();e.target.click()}if(e.key==='Escape'){if(MF.sheet)mfShClose();else mfClose()}});}
+function mfOpen(i,force){mfSecClose();if(!force&&!(typeof mbIsMob==='function'&&mbIsMob()))return false;i=+i;if(!S.debtors||!S.debtors[i])return false;mfBuild();
   const ov=document.getElementById('mfOv');if(MF.i!==i){MF.all=false;MF.addDraft=null}MF.i=i;MF.open=true;mfShClose();ov.innerHTML=mfxHTML(i);ov.hidden=false;ov.scrollTop=0;
-  document.body.classList.add('mf-on');mfFab();try{loadMedia(i)}catch(e){}return true}
-function mfClose(){const ov=document.getElementById('mfOv');MF.open=false;mfShClose();if(ov){ov.hidden=true;ov.innerHTML=''}document.body.classList.remove('mf-on');mfFab()}
+  document.body.classList.add('mf-on');try{loadMedia(i)}catch(e){}return true}
+function mfClose(){mfSecClose();const ov=document.getElementById('mfOv');const was=MF.open;MF.open=false;mfShClose();if(ov){ov.hidden=true;ov.innerHTML=''}document.body.classList.remove('mf-on');
+  try{if(was&&mbIsMob()&&!(typeof MB!=='undefined'&&MB.ov)){const l=document.getElementById('layout');if(l)l.classList.remove('show-card')}}catch(e){}}
 function mfRender(){if(!MF.open)return;const ov=document.getElementById('mfOv');if(!ov)return;const b=ov.querySelector('.mf-body');const y=b?b.scrollTop:0;const sh=document.getElementById('mfSheet');
-  if(sh)sh.remove();ov.innerHTML=mfxHTML(MF.i);if(sh)ov.appendChild(sh);const b2=ov.querySelector('.mf-body');if(b2)b2.scrollTop=y}
+  const pn=document.getElementById('mfPanel');if(pn)pn.remove();if(sh)sh.remove();ov.innerHTML=mfxHTML(MF.i);if(pn)ov.appendChild(pn);if(sh)ov.appendChild(sh);const b2=ov.querySelector('.mf-body');if(b2)b2.scrollTop=y}
 function mfSoon(){clearTimeout(MF.t);MF.t=setTimeout(()=>{if(!MF.open)return;const a=document.activeElement;if(MF.sheet==='add'||(a&&a.closest&&a.closest('#mfOv form')))return;mfRender();
   if(MF.sheet&&MF.sheet.startsWith('ent:'))mfEntSheet(MF.sheet.slice(4));else if(MF.sheet&&MF.sheet.startsWith('src:'))mfSrcSheet(MF.sheet.slice(4))},700)}
-function mfFab(){const f=document.getElementById('mfFab');if(!f)return;let on=false;try{on=!MF.open&&mbIsMob()&&S.screen==='dosyalar'&&S.sel!=null&&!(typeof MB!=='undefined'&&MB.ov)}catch(e){}f.hidden=!on}
-function mfClassic(tab){const i=MF.i;mfClose();try{if(typeof mbOpenFoy0==='function')mbOpenFoy0(i,tab||'kisi');else{S.tab=tab||'kisi';select(i)}}catch(e){console.warn('mf classic',e)}}
+function mfFab(){}
 function mfClick(e){if(e.target===document.getElementById('mfSheet')){mfShClose();return}const b=e.target.closest&&e.target.closest('[data-mf]');if(!b)return;
   const a=b.dataset.mf;e.preventDefault();e.stopPropagation();
   if(a==='close')return mfClose();if(a==='shx')return mfShClose();
@@ -228,20 +229,88 @@ function mfClick(e){if(e.target===document.getElementById('mfSheet')){mfShClose(
   if(a==='pdf')return mfPdfSheet();if(a==='diger')return mfDigerSheet();
   if(a==='pdfok'){const i=MF.i;mfShClose();try{if(S.sel!==i){S.sel=i;try{pref('sel-'+S.pid,String(i))}catch(x){}}buildPdf()}catch(x){toast('PDF hazırlanamadı.')}return}
   if(a==='unlink')return mfUnlinkSheet(b.dataset.id);if(a==='unlinkok')return mfUnlink(b.dataset.id);
-  if(a==='classic')return mfClassic(b.dataset.tab);
+  if(a==='sec')return mfSec(b.dataset.k,b.dataset.id);if(a==='secback')return mfSecClose(true);
+  if(a==='durum')return mfDurumSheet();if(a==='setdur'){mfSetDurum(MF.i,b.dataset.v);mfShClose();mfRender();return}
+  if(a==='google'){try{const st=owgStat(getR(MF.i));owgShow(st.G,'Google araştırması · '+((S.debtors[MF.i]||{}).ad||''))}catch(x){toast('Google araştırması açılamadı.')}return}
   if(a==='go'){const j=+b.dataset.i;mfShClose();if(S.sel!==j){try{select(j)}catch(x){}}mfOpen(j,true);return}
-  if(a==='prof'){const i=MF.i,id=b.dataset.id;mfClose();try{openProfile(i,id)}catch(x){toast('Profil açılamadı.')}return}
   if(a==='hizli'){mfClose();try{if(typeof mbGo==='function'&&typeof MB!=='undefined')mbClose();showScreen('hizli')}catch(x){toast('Sorgulamalar açılamadı.')}return}}
+/* ---------- hero: Ajan · Sonuç · Google ---------- */
+function mfPills(R,i){const n=f=>{try{return f()}catch(e){return 0}};let ev=null;try{ev=(AG.ev&&AG.ev.get(S.pid+'#'+i))||null}catch(e){}
+  const VL={olumsuz:'Tüm kişiler olumsuz',olumlu:'Olumlu bulgu var',eksik:'Eksik sorgu var',yok:'Araştırma yok'};const gt=n(()=>agOpenTasks(t=>t.pid===S.pid&&t.i===i).length);
+  let g=null;try{g=owgStat(R)}catch(e){}const sn=R.sonuc||'';const snc=/yok|aciz/i.test(sn)?'neg':sn?'pos':'none';
+  return `<div class="mf-pills"><button type="button" class="mf-pl" data-mf="sec" data-k="ajan"><i>🤖</i><span><b>Ajan</b><small>${mfEsc(ev?VL[ev.v]||'':'tarama bekleniyor')}</small></span>${gt?`<em>${gt} görev</em>`:''}</button>
+    <button type="button" class="mf-pl" data-mf="sec" data-k="sonuc"><i>⚑</i><span><b>Sonuç</b><small class="${snc}">${mfEsc(sn||'Seçilmedi')}</small></span></button>
+    ${g?`<button type="button" class="mf-pl" data-mf="google"><i class="mf-gg">G</i><span><b>Google</b><small>${g.n?g.n+' sonuç · '+g.kay+' kayıt':'sonuç yok'}${g.neg?' · '+g.neg+' olumsuz':''}</small></span></button>`:''}</div>`}
+const MF_TILES=[['kisi','👥','Kişiler'],['sirket','🏢','Şirketler'],['toplu','◉','Toplu sonuç'],['tdetay','▦','Toplu detay'],['saha','🧾','Saha'],['mersis','🏛','MERSİS'],['tsg','📰','TSG'],['bulgu','🔎','Bulgular'],['degerlendirme','⚖','Değerlendir.'],['uyap','◆','UYAP & Haciz'],['borc','💰','Borç'],['araclar','🧰','Araçlar']];
+const MF_TABS=['kisi','sirket','toplu','tdetay','saha','mersis','tsg','bulgu','degerlendirme'];
+function mfTiles(R,i){const n=f=>{try{return f()}catch(e){return 0}};const kis=(R.persons||[]).filter(p=>!(typeof isPartner==='function'&&isPartner(p,R))).length;
+  const c={kisi:kis,sirket:(R.companies||[]).length,toplu:S.sel===i?n(()=>tsPosCount(R)):0,saha:S.sel===i?n(()=>sfTabCount()):0,bulgu:n(()=>railCount(R)),degerlendirme:n(()=>degCount(R))};
+  return MF_TILES.map(([k,ic,l])=>`<button type="button" class="mf-tl${k==='uyap'?' uy':''}" data-mf="sec" data-k="${k}"><i aria-hidden="true">${ic}</i><span>${l}</span>${c[k]?`<b class="${k==='toplu'?'hot':''}">${c[k]}</b>`:''}</button>`).join('')}
+/* ---------- bölüm paneli: mevcut föy bölümü akıllı föyün içinde açılır (tüm düzenleme/yapıştırma araçları aynen çalışır) ---------- */
+const MF_FOCUS={borc:'.dh-hero',sonuc:'#sonucBox',araclar:'#tacc',ajan:'.ag-foy'};
+function mfFocus(){const host=document.getElementById('mfHost');if(!host||!MF.sec)return;const pane=host.querySelector('#cardPane');if(!pane)return;
+  pane.querySelectorAll('[data-mfh]').forEach(x=>x.removeAttribute('data-mfh'));const k=MF.sec;const sel=MF_FOCUS[k]||'.tabwrap';const t=pane.querySelector(sel);
+  if(!t){host.dataset.miss='1';return}host.dataset.miss='';let el=t;while(el&&el!==pane){const par=el.parentElement;if(!par)break;[...par.children].forEach(x=>{if(x!==el&&!x.matches('.modal-bg,.mb-psheet,.mb-psh-bg,.sn-m'))x.setAttribute('data-mfh','')});el=par}
+  if(k==='araclar'){const ta=pane.querySelector('#tacc');if(ta&&ta.classList.contains('closed')){const h=ta.querySelector('.tacc-h');if(h)h.click()}}
+  if(k==='ajan'){const a=pane.querySelector('.ag-foy');if(a&&'open' in a)a.open=true}}
+function mfSec(k,entId){if(!MF.open)return;const i=MF.i;if(k==='uyap'){mfSecOpen('kisi',null,true);const pane=document.getElementById('cardPane');const u=pane&&[...pane.querySelectorAll('button')].find(x=>!x.closest('.mb-foy')&&/UYAP\s*&\s*Haciz/.test(x.textContent));mfSecClose();if(u)u.click();else toast('UYAP & Haciz yalnız İstanbul Varlık föylerinde var.');return}
+  mfShClose();mfSecOpen(k,entId)}
+function mfSecOpen(k,entId,silent){const i=MF.i;MF.inSel=true;try{if(S.sel!==i)select(i)}finally{MF.inSel=false}
+  const pane=document.getElementById('cardPane');const ov=document.getElementById('mfOv');if(!pane||!ov)return;
+  let pn=document.getElementById('mfPanel');if(!pn){pn=document.createElement('div');pn.id='mfPanel';pn.className='mf-panel';ov.appendChild(pn)}
+  const t=MF_TILES.find(x=>x[0]===k)||{ajan:['ajan','🤖','Ajan'],sonuc:['sonuc','⚑','Sonuç']}[k]||[k,'',k];
+  pn.innerHTML=`<header class="mf-top"><button type="button" class="mf-ib" data-mf="secback" aria-label="Özete dön">${mfI('back',22)}</button><div class="mf-tt"><span>${mfEsc((S.debtors[i]||{}).ad||'')}</span><b>${t[1]} ${mfEsc(t[2])}</b></div></header><div class="mf-host" id="mfHost"></div>`;
+  if(!MF.paneHome){MF.paneHome={p:pane.parentElement,n:pane.nextSibling}}pn.querySelector('#mfHost').appendChild(pane);pn.querySelector('#mfHost').dataset.sec=k;MF.sec=k;pn.hidden=!!silent;
+  if(MF_TABS.includes(k)){const tb=pane.querySelector(`#foyTabs [data-act="tab"][data-v="${k}"]`);if(tb&&S.tab!==k)tb.click();else if(S.tab!==k){S.tab=k;renderCard()}}
+  mfFocus();const h=pn.querySelector('#mfHost');if(h)h.scrollTop=0;
+  if(entId){setTimeout(()=>{const el=pane.querySelector(`[data-p="${CSS.escape(entId)}"],[data-c="${CSS.escape(entId)}"]`);if(el){el.scrollIntoView({block:'start'});el.classList.add('mf-hl');setTimeout(()=>el.classList.remove('mf-hl'),1600)}},80)}
+  if(k==='sonuc')setTimeout(()=>{const s=pane.querySelector('#sonucBox .sn-t');if(s&&s.getAttribute('aria-expanded')!=='true')s.click()},60)}
+function mfSecClose(rerender){const pane=document.getElementById('cardPane');if(MF.paneHome&&pane){pane.querySelectorAll('[data-mfh]').forEach(x=>x.removeAttribute('data-mfh'));const h=MF.paneHome;
+    if(h.n&&h.n.parentNode===h.p)h.p.insertBefore(pane,h.n);else h.p.appendChild(pane)}MF.paneHome=null;const pn=document.getElementById('mfPanel');if(pn)pn.remove();const was=MF.sec;MF.sec=null;if(rerender&&was)mfRender()}
+/* ---------- durum: sola çekince / dokununca ---------- */
+const MF_DUR=[['','Başlanmadı','none'],['devam','Devam','warn'],['hacze','Hacze','pos'],['aciz','Aciz','neg'],['tamam','Talimat','acc']];
+function mfSetDurum(i,v){if(S.ro){toast('Yalnızca görüntüleme yetkiniz var.');return false}const R=getR(i);if(!R)return false;if((R.durum||'')===v)return true;
+  /* mevcut “durum” işleminin aynısı (base data-act="durum") */
+  logAct(R,'Durum: '+(DURUM_TXT[v]||v));R.durum=v;R.durumMan=!!v;if(S.sel===i)try{syncDurumUI(R)}catch(e){}
+  const _as=R.durum==='aciz'?'Tespit yok':R.durum==='hacze'?'Tespit var':'';if(_as&&R.sonuc!==_as){R.sonuc=_as;logAct(R,'Sonuç: '+_as+' ('+DURUM_TXT[R.durum]+')');if(S.sel===i)try{const bx=document.getElementById('sonucBox');if(bx)bx.outerHTML=sonucHTML(R);sonucApplyCard(R);tabBadges()}catch(e){}}
+  try{if(S.sel===i)updateRail()}catch(e){}touch(R,true);try{scheduleList()}catch(e){}toast('Durum: '+(DURUM_TXT[v]||'Başlanmadı'),1600);return true}
+function mfDurumSheet(){const R=getR(MF.i);mfSheet(`<h3>Dosya durumu</h3><p class="mf-mut">${mfEsc((S.debtors[MF.i]||{}).ad||'')}</p><div class="mf-durs">${MF_DUR.map(([v,l,c])=>`<button type="button" class="mf-dur ${c}${(R.durum||'')===v?' on':''}" data-mf="setdur" data-v="${v}" aria-pressed="${(R.durum||'')===v}">${l}</button>`).join('')}</div>`,'durum')}
+function mfSwStrip(i){const R=S.research.get(i);const cu=R&&!R._fresh?R.durum||'':'';return `<div class="mf-sw" role="group" aria-label="Durum">${MF_DUR.map(([v,l,c])=>`<button type="button" class="${c}${cu===v?' on':''}" data-mfsw="${v}" data-i="${i}">${l}</button>`).join('')}</div>`}
+const MFSW={el:null,x:0,y:0,dx:0,on:false,open:null};
+function mfSwClose(){const o=MFSW.open;if(o){o.style.transform='';o.classList.remove('mf-swo');const s=o.querySelector('.mf-sw');if(s)setTimeout(()=>{if(!o.classList.contains('mf-swo'))s.remove()},220)}MFSW.open=null}
+document.addEventListener('touchstart',e=>{try{if(!mbIsMob()||e.touches.length!==1)return;const t=e.touches[0];
+    const li=e.target.closest&&e.target.closest('#listPane .li[data-i]');const hero=e.target.closest&&e.target.closest('#mfOv .mf-hero');
+    if(MFSW.open&&!(e.target.closest&&e.target.closest('.mf-sw')))mfSwClose();
+    if(!li&&!hero)return;MFSW.el=li||hero;MFSW.hero=!!hero;MFSW.x=t.clientX;MFSW.y=t.clientY;MFSW.dx=0;MFSW.on=false}catch(x){}},{passive:true,capture:true});
+document.addEventListener('touchmove',e=>{const el=MFSW.el;if(!el)return;const t=e.touches[0];const dx=t.clientX-MFSW.x,dy=t.clientY-MFSW.y;
+  if(!MFSW.on){if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.3){if(Math.abs(dy)>14)MFSW.el=null;return}MFSW.on=true;if(!MFSW.hero&&!el.querySelector('.mf-sw')){el.insertAdjacentHTML('beforeend',mfSwStrip(+el.dataset.i));el.classList.add('mf-swl')}}
+  MFSW.dx=dx;if(!MFSW.hero){const w=Math.min(0,Math.max(-330,dx+(el.classList.contains('mf-swo')?-300:0)));el.style.transition='none';el.style.transform=`translateX(${w}px)`}
+  else{el.style.transition='none';el.style.transform=`translateX(${Math.min(0,Math.max(-80,dx/3))}px)`}},{passive:true,capture:true});
+document.addEventListener('touchend',()=>{const el=MFSW.el;MFSW.el=null;if(!el||!MFSW.on)return;MF.swAt=Date.now();el.style.transition='';
+  if(MFSW.hero){el.style.transform='';if(MFSW.dx<-60)mfDurumSheet();return}
+  if(MFSW.dx<-70){if(MFSW.open&&MFSW.open!==el)mfSwClose();el.classList.add('mf-swo');el.style.transform='translateX(-300px)';MFSW.open=el}else{el.style.transform='';if(MFSW.open===el)MFSW.open=null;el.classList.remove('mf-swo');const s=el.querySelector('.mf-sw');if(s)setTimeout(()=>{if(!el.classList.contains('mf-swo'))s.remove()},220)}},{capture:true});
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mfsw]');
+  if(b){e.preventDefault();e.stopImmediatePropagation();const i=+b.dataset.i;if(mfSetDurum(i,b.dataset.mfsw)){const li=b.closest('.li');if(li){li.querySelectorAll('[data-mfsw]').forEach(x=>x.classList.toggle('on',x===b))}setTimeout(mfSwClose,350)}return}
+  if(MF.swAt&&Date.now()-MF.swAt<450&&e.target.closest&&e.target.closest('#listPane .li[data-i]')){e.preventDefault();e.stopImmediatePropagation();return}
+  if(MFSW.open&&e.target.closest&&e.target.closest('#listPane .li[data-i]')){e.preventDefault();e.stopImmediatePropagation();mfSwClose()}},true);
 /* ---------- bağlantılar: yalnız telefonda ---------- */
+['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,()=>{MF.lastTap=Date.now()},{capture:true,passive:true}));
+{const _sel=select;select=function(i){const r=_sel.apply(this,arguments);try{if(!MF.inSel&&mbIsMob()&&!(typeof MB!=='undefined'&&MB.ov)){
+    if(MF.lastTap&&Date.now()-MF.lastTap<2500){if(!(MF.open&&MF.i===+i&&MF.sec))mfOpen(+i)}else if(!MF.open){const l=document.getElementById('layout');if(l)l.classList.remove('show-card')}}}catch(e){}return r}}
 const mbOpenFoy0=typeof mbOpenFoy==='function'?mbOpenFoy:null;
-if(mbOpenFoy0){mbOpenFoy=function(i,tab){const r=mbOpenFoy0.apply(this,arguments);try{if(!tab&&mbIsMob())setTimeout(()=>mfOpen(+i),120)}catch(e){}return r}}
-window.addEventListener('click',e=>{try{if(!mbIsMob())return;const li=e.target.closest&&e.target.closest('.li[data-i]');if(!li||li.closest('#mfOv'))return;{const ia=e.target.closest('input,button,a,label,select');if(ia&&ia!==li&&li.contains(ia))return}
-  const i=+li.dataset.i;setTimeout(()=>{if(S.sel===i)mfOpen(i)},60)}catch(x){}},true);
-{const _rc=renderCard;renderCard=function(){const r=_rc.apply(this,arguments);try{mfFab()}catch(e){}return r}}
-{const _ss=showScreen;showScreen=function(n){if(MF.open&&n!=='dosyalar')mfClose();const r=_ss.apply(this,arguments);try{mfFab()}catch(e){}return r}}
-{const _sl=scheduleList;scheduleList=function(){const r=_sl.apply(this,arguments);try{if(MF.open)mfSoon()}catch(e){}return r}}
-if(typeof mbSync==='function'){const _ms=mbSync;mbSync=function(){const r=_ms.apply(this,arguments);try{mfFab()}catch(e){}return r}}
+if(mbOpenFoy0){mbOpenFoy=function(i,tab){MF.lastTap=Date.now();const r=mbOpenFoy0.apply(this,arguments);try{if(tab&&mbIsMob())setTimeout(()=>{if(!MF.open)mfOpen(+i);if(MF.open)mfSec(tab)},160)}catch(e){}return r}}
+if(typeof openProfile==='function'){const _op=openProfile;openProfile=function(i,pid,tab){try{if(mbIsMob()){MF.lastTap=0;mfOpen(+i);if(MF.open){mfEntSheet(pid);return}}}catch(e){}return _op.apply(this,arguments)}}
+{const _rc=renderCard;renderCard=function(){const r=_rc.apply(this,arguments);try{if(MF.sec)mfFocus()}catch(e){}return r}}
+{const _ss=showScreen;showScreen=function(n){if(MF.open&&n!=='dosyalar')mfClose();return _ss.apply(this,arguments)}}
+{const _sl=scheduleList;scheduleList=function(){const r=_sl.apply(this,arguments);try{if(MF.open&&!MF.sec)mfSoon()}catch(e){}return r}}
 document.addEventListener('click',e=>{if(MF.open&&e.target.closest&&e.target.closest('#mbNav'))mfClose()},true);
+/* ---------- mobil alt menü: Ofis kaldırıldı · Ana Sayfa yalnız portföy seçimi (veri değişmez, yalnız arayüz) ---------- */
+function mfNavTrim(){const b=document.querySelector('#mbNav [data-mb-go="ofis"]');if(b)b.remove()}
+if(typeof mbBuild==='function'){const _mb=mbBuild;mbBuild=function(){const r=_mb.apply(this,arguments);try{mfNavTrim()}catch(e){}return r}}
+mfNavTrim();
+if(typeof mbHomeHTML==='function'){const _mh=mbHomeHTML;mbHomeHTML=function(){const h=_mh.apply(this,arguments);try{const w=document.createElement('div');w.innerHTML=h;
+    [...w.children].forEach(x=>{if(!(x.matches('header.mb-top')||x.classList.contains('mb-pick')))x.remove()});w.querySelectorAll('[data-mb-go="ofis"]').forEach(x=>x.remove());return w.innerHTML}catch(e){return h}}}
+if(typeof mbOpen==='function'){const _mo=mbOpen;mbOpen=function(k){if(k==='ofis'&&mbIsMob())k='home';return _mo.call(this,k)}}
 (function(){const st=document.createElement('style');st.id='mfCss';st.textContent=`
 .mf-ov{--mf-bg:#07090A;--mfx-g:rgba(255,255,255,.045);--mf-gb:rgba(255,255,255,.09);--mf-t:#EAF2EE;--mf-m:#8FA39A;--mf-e:#00E5A0;--mf-q:#2DD4D4;--mf-a:#F5B84B;--mf-r:#FF6B6B;
   position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 60% at 100% 0,#0F2A22 0,transparent 60%),radial-gradient(90% 50% at 0 100%,#0B2326 0,transparent 55%),var(--mf-bg);color:var(--mf-t);
@@ -311,6 +380,32 @@ div.mf-row{cursor:default;flex-direction:row;align-items:center;justify-content:
 .mf-fab{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:850;min-height:46px;padding:0 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#00E5A0,#2DD4D4);color:#04140E;font:700 14px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
 .mf-fab[hidden]{display:none}
 .mf-ov button:focus-visible,.mf-ov [role="button"]:focus-visible{outline:2px solid var(--mf-q);outline-offset:2px}
+
+.mf-tag{border:0;font-family:inherit;cursor:pointer;min-height:32px}
+.mf-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.mf-pl{display:flex;align-items:center;gap:8px;text-align:left;padding:10px;border-radius:14px;border:1px solid var(--mf-gb);background:rgba(255,255,255,.04);color:var(--mf-t);font:inherit;cursor:pointer;min-height:48px;position:relative}
+.mf-pl:first-child{grid-column:1/-1}.mf-pl i{font-style:normal;font-size:18px}.mf-pl span{display:flex;flex-direction:column;min-width:0}.mf-pl b{font-size:13px}.mf-pl small{font-size:11.5px;color:var(--mf-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mf-pl small.neg{color:var(--mf-r)}.mf-pl small.pos{color:var(--mf-e)}
+.mf-pl em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--mf-e);background:rgba(0,229,160,.13);padding:3px 9px;border-radius:999px}
+.mf-gg{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:conic-gradient(#EA4335 0 25%,#FBBC05 0 50%,#34A853 0 75%,#4285F4 0);color:#fff;font-weight:800;font-size:12px!important}
+.mf-swh{display:block;margin-top:10px;font-size:11px;color:var(--mf-m);text-align:center}
+.mf-hero{touch-action:pan-y}
+.mf-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mf-tl{position:relative;min-height:84px;border-radius:18px;border:1px solid var(--mf-gb);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));color:var(--mf-t);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:8px 4px}
+.mf-tl i{font-style:normal;font-size:24px}.mf-tl span{font-size:12.5px;font-weight:700;text-align:center}.mf-tl.uy span{color:#F49AC1}.mf-tl b{position:absolute;top:6px;right:8px;font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(0,229,160,.18);color:var(--mf-e)}.mf-tl b.hot{background:rgba(255,107,107,.85);color:#fff}
+.mf-tl:active{transform:scale(.96)}
+.mf-panel{position:absolute;inset:0;z-index:4;background:var(--mf-bg);display:flex;flex-direction:column}.mf-panel[hidden]{display:none}
+.mf-host{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 8px calc(24px + env(safe-area-inset-bottom,0px))}
+#mfHost #cardPane{display:block!important;position:static!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;width:auto!important}
+#mfHost #cardPane .mb-foy,#mfHost #cardPane .dh-top,#mfHost [data-mfh]{display:none!important}
+#mfHost #cardPane .card{margin:0!important;border-radius:18px}
+:root[data-ui="mob"] body.mb-on #mfHost[data-sec="araclar"] #tacc{display:block!important}
+:root[data-ui="mob"] body.mb-on #mfHost[data-sec="borc"] #cardPane .dh-hero{display:block!important}
+#mfHost .mf-hl{outline:2px solid var(--mf-e,#00E5A0);outline-offset:3px;border-radius:12px;transition:outline-color 1s}
+.mf-durs{display:flex;flex-direction:column;gap:8px;margin-top:8px}.mf-dur{min-height:54px;border-radius:16px;border:1px solid var(--mf-gb);background:var(--mf-g);color:var(--mf-t);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.mf-dur.on{background:linear-gradient(135deg,var(--mf-e),var(--mf-q));color:#04140E;border-color:transparent}.mf-dur.neg.on{background:var(--mf-r);color:#fff}.mf-dur.warn.on{background:var(--mf-a);color:#1E1404}
+#listPane .li.mf-swl{position:relative;overflow:visible;transition:transform .2s ease}#listPane{overflow-x:hidden}
+.mf-sw{position:absolute;top:0;bottom:0;left:100%;width:300px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:3px 0 3px 6px}
+.mf-sw button{border:0;border-radius:12px;font:700 11.5px Inter,system-ui,sans-serif;color:#EAF2EE;background:#1C2523;cursor:pointer;padding:0 2px}
+.mf-sw .warn{background:#5A4318}.mf-sw .pos{background:#0F5A44}.mf-sw .neg{background:#6A2626}.mf-sw .acc{background:#174E55}.mf-sw .none{background:#2A3330}
+.mf-sw button.on{outline:2px solid #fff;outline-offset:-2px}
 @keyframes mfIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.mf-ov *{animation:none!important;transition:none!important}}
 @media (min-width:600px){.mf-pc,.mf-cc{flex-basis:240px}}`;document.head.appendChild(st)})();
