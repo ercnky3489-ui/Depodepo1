@@ -238,10 +238,11 @@ function yzTahHTML(O){const L0=O.tahsil;const hi=L0.filter(x=>x.a.sc>=70).length
   if(!L.length)return head+yzEmpty('Değerlendirilecek föy yok.');
   return head+L.map(x=>{const a=x.a;const c=a.sc>=70?'g':a.sc>=45?'w':'t';const st=(a.steps||[])[0]||'';
     return `<article class="yz-cd ${c}"><div class="yz-fl"><span class="yz-ring" style="--v:${a.sc}"><b>${a.sc}</b></span><div><h4>${yzDurHTML(x.d.i)}<span>${yzNm(x)}</span>${x.tek?'<em>TEK ADIM</em>':''}</h4><p>${yzE((a.why||[]).join(' · ')||'belirgin bulgu yok')}</p>${st?`<p><b>Öneri:</b> ${yzE(String(st).slice(0,160))}</p>`:''}${(a.flags||[])[0]?`<p class="yz-sm">⚠ ${yzE(a.flags[0].x)}</p>`:''}</div></div>${yzAct(x.d.i)}</article>`}).join('')+yzMore('tahsil',rest)}
-function yzUndoHTML(){const U=YZ.undo.filter(u=>u.pid===S.pid);if(!U.length)return '';
+/* “Geri al” şeridi kullanıcı isteğiyle gizlendi (kayıtlar ve yzUndo yerinde). */
+function yzUndoHTML(){return '';const U=YZ.undo.filter(u=>u.pid===S.pid);if(!U.length)return '';
   return `<div class="yz-und">${U.slice(-3).reverse().map(u=>`<p><b>${yzE(u.ad)}</b> · ${yzE(u.txt)}<button type="button" data-yz="undo" data-u="${u.id}">Geri al</button></p>`).join('')}</div>`}
 function yzMissHTML(O){const {S:L,rest}=yzLimit('kacan',O.kacan);
-  const head=`<p class="yz-lead">Aciz dosyalarda “Genel değerlendirme” yazısı okunur; geçen şirket/kişi ve yapılmamış sorgular dosya dosya listelenir. Aciz işaretlendikten sonra yeni olumlu sonuç girilen dosya en üste çıkar. <b>Durumu değiştir</b> ve <b>Acizde kalsın</b> ikinci onay ister; ikisi de geri alınabilir.</p>${yzUndoHTML()}`;
+  const head=`<p class="yz-lead">Aciz dosyalarda “Genel değerlendirme” yazısı okunur; geçen şirket/kişi ve yapılmamış sorgular dosya dosya listelenir. Aciz işaretlendikten sonra yeni olumlu sonuç girilen dosya en üste çıkar. <b>Durumu değiştir</b> ve <b>Acizde kalsın</b> ikinci onay ister.</p>${yzUndoHTML()}`;
   const kept=O.kept.length?`<button type="button" class="yz-seen yz-kt" data-yz="kept">${YZ.showKept?'Gizle':'Göster'} · “acizde kalsın” denen ${O.kept.length} föy</button>`:'';
   const card=(x,k)=>{const a=yzCard(k?'g':x.yeni?'w':'r',(x.yeni&&!k?'<i class="yz-new">YENİ</i> ':'')+yzNm(x),k?'GÖRÜLDÜ':x.yeni?'YENİDEN':'BAK',
     x.W.slice(0,6).map(w=>`<p class="lv-${w.lvl}">${yzE(w.x)}</p>`).join('')+(x.W.length>6?`<p class="yz-sm">+${x.W.length-6} not daha</p>`:'')+(k?`<p class="yz-sm">Acizde kalsın: ${yzE((x.R.yzOk.kacan.who||'')+' · '+yzD(x.R.yzOk.kacan.t))} · yeni bilgi girilirse listeye geri döner.</p>`:''),x.d.i,'degerlendirme');

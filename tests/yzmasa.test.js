@@ -51,8 +51,8 @@ let U;
   await p.screenshot({path:'_yz_dk_onay.png'});
   await p.click('#msSheet [data-yz="durok"]');await p.waitForTimeout(400);
   r=await p.evaluate(()=>({d:getR(1).durum,log:getR(1).log.map(l=>l.m),und:!!document.querySelector('#yzScreen .yz-und [data-yz="undo"]'),cards:document.querySelectorAll('#yzScreen .yz-cd').length,deg:getR(1).degerlendirme}));
-  ok(r.d==='devam'&&r.log.some(m=>/Durum: Devam ediyor/.test(m))&&r.und&&r.cards===0&&/eşinin/.test(r.deg),'Onaydan sonra durum Devam, günlüğe yazıldı, föy listeden çıktı, “Geri al” görünüyor; değerlendirme yerinde',r);
-  await p.click('#yzScreen .yz-und [data-yz="undo"]');await p.waitForTimeout(400);
+  ok(r.d==='devam'&&r.log.some(m=>/Durum: Devam ediyor/.test(m))&&!r.und&&r.cards===0&&/eşinin/.test(r.deg),'Onaydan sonra durum Devam, günlüğe yazıldı, föy listeden çıktı, “Geri al” şeridi görünmüyor; değerlendirme yerinde',r);
+  await p.evaluate(()=>{const u=YZ.undo[YZ.undo.length-1];yzUndo(u.id)});await p.waitForTimeout(400);
   r=await p.evaluate(()=>({d:getR(1).durum,s:getR(1).sonuc,log:getR(1).log.map(l=>l.m),cards:document.querySelectorAll('#yzScreen .yz-cd').length}));
   ok(r.d==='aciz'&&r.s==='Tespit yok'&&r.log.some(m=>/geri alındı/.test(m))&&r.cards===1,'Geri al: eski durum ve sonuç döndü, föy yine listede',r);
   /* Acizde kalsın (2. onay) → listeden çıkar; yeni bilgi gelince geri döner */
