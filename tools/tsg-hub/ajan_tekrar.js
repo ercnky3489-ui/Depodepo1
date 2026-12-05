@@ -8,7 +8,7 @@
    4) Tek dosyada yazılan değişiklik, sonraki tam taramada ikinci kez yazılmaz.
    5) Tur sonu kayıtlarının kaynak alanına sürüm ve cihaz etiketi eklenir (iki cihaz sorununu izlemek için).
    Yalnız ajanın kendi kayıt mantığı; föy verisi okunur, değiştirilmez, silinmez. */
-const AG_BUILD='v424';
+const AG_BUILD='v425';
 const AG_DEV=(()=>{try{let d=localStorage.getItem('ag-dev');if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem('ag-dev',d)}return d}catch(e){return 'x'}})();
 const AG_ST_RANK=['var','faal','pot','terk','neg','yok','err','?'];
 const agStRank=v=>{const k=AG_ST_RANK.indexOf(v);return k<0?AG_ST_RANK.length:k};
